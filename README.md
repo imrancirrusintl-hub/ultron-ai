@@ -1,22 +1,23 @@
-# ULTRON // Personal AI Voice Assistant (PWA)
+# ULTRON // AI Command Console (Installable Mobile App)
 
-Boss, yeh **ULTRON** ka ready-to-use mobile app (PWA) hai — bina kisi backend ya setup ke seedha browser aur phone pe chalta hai!
+Executive dark-obsidian personal AI voice assistant powered by **Gemini 2.5 Flash**, **Gemini TTS**, **Instagram Connect**, **WhatsApp**, **Live Weather**, **Markets**, **YouTube Stats**, **Tasks**, and persistent **Memory**.
 
-## 📱 Phone Pe Install Karo
-Live app kholo: **https://imrancirrusintl-hub.github.io/ultron-ai/**
+## 📱 Home Screen Pe App Ki Tarah Install Karo
+Direct link: **https://imrancirrusintl-hub.github.io/ultron-ai/**
 
-- **Android (Chrome):** Top-right **3 dots (⋮)** → **Install app** / **Add to Home screen**
-- **iPhone (Safari):** Bottom **Share (↑)** → **Add to Home Screen** → **Add**
+- **Important:** Link ko chat/WhatsApp ke in-app browser mein nahi, balkay **Google Chrome (Android)** ya **Safari (iPhone)** mein kholo!
+- **Android (Chrome):** App khol ke upar **APP** button dabao → **INSTALL APP NOW (1-TAP)** *(ya Chrome ke 3 dots `⋮` → `Install app` / `Add to Home screen`)*.
+- **iPhone (Safari):** Bottom **Share (`↑`)** → **Add to Home Screen** → **Add**.
 
-## 🔑 Gemini API Key Setup (Sirf 1 Step!)
-1. [aistudio.google.com/apikey](https://aistudio.google.com/apikey) se apni FREE Gemini API key lo.
-2. App kholo → upar **Settings (gear icon)** dabao.
-3. **GEMINI API KEY** paste karo → **TEST KEY** → **SAVE ALL SETTINGS**!
-*(Key sirf aapke phone ke browser `localStorage` mein save rehti hai — GitHub pe kabhi upload nahi hoti.)*
+## 🔑 Gemini API Key Setup
+1. [aistudio.google.com/apikey](https://aistudio.google.com/apikey) se free API key lo.
+2. App ke andar **CONFIG → AI & KEY** kholo → Key paste karo → **TEST KEY** → **SAVE AI SETTINGS**.
+*(Key sirf aapke phone ke browser storage mein save hoti hai — GitHub pe kabhi upload nahi hoti.)*
 
-## ✨ Features
-- Hinglish / Roman Urdu / English / Hindi voice & chat (`gemini-2.5-flash`)
-- Gemini TTS (`Kore` default + 8 voices) + Browser Voice fallback
-- Push-to-talk Mic + `"Hey Ultron"` wake word toggle
-- 5 HUD Color Themes (`Cyan`, `Gold`, `Green`, `Red`, `Ice`) + Perspective Grid Floor
-- Live Weather (Open-Meteo), Live Crypto (CoinGecko), Morning Briefing, YouTube Stats, WhatsApp `wa.me` links, Timers, Tasks & Memory (`"yaad rakhna..."`)
+## 📸 Instagram Connect
+**CONFIG → INSTAGRAM** mein 2 options hain:
+1. **Quick Profile Link (`@username`)** — Bina kisi token ke turant link karo, aur 1-tap **Reel Script**, **Caption + Hashtags**, **Bio Upgrade**, aur **DM Reply Draft** generate karo.
+2. **Official Meta Graph API (Optional)** — Business/Creator accounts ke liye `User ID` + `Meta Access Token` add karo taake ULTRON live followers, posts count, aur recent post likes/comments dikha sake. *(Password kabhi mat daalna!)*
+
+## 🎨 Surface Themes
+`Obsidian` (default) · `Titanium` · `Tactical` · `Crimson` · `Slate`
