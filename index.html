@@ -3,2141 +3,516 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#020611" />
+  <meta name="theme-color" content="#07080b" />
+  <meta name="description" content="ULTRON — Executive personal AI voice assistant powered by Gemini 2.5 Flash." />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="ULTRON" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icons/favicon.png" />
-  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
-  <title>ULTRON // Personal AI Assistant</title>
-  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
-  <style>
-    :root {
-      --bg-void: #020611;
-      --bg-panel: rgba(5, 16, 38, 0.72);
-      --bg-drawer: #040f24;
-      --accent: #00e5ff;
-      --accent-soft: #38bdf8;
-      --accent-deep: #0284c7;
-      --accent-glow: rgba(0, 229, 255, 0.34);
-      --accent-border: rgba(0, 229, 255, 0.28);
-      --accent-tint: rgba(0, 229, 255, 0.12);
-      --teal: #2dd4bf;
-      --amber: #f59e0b;
-      --green: #34d399;
-      --red: #fb7185;
-      --text-main: #eaf7ff;
-      --text-muted: #84adc8;
-      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    }
-
-    body[data-theme="gold"] {
-      --accent: #fbbf24;
-      --accent-soft: #fde68a;
-      --accent-deep: #d97706;
-      --accent-glow: rgba(251, 191, 36, 0.34);
-      --accent-border: rgba(251, 191, 36, 0.30);
-      --accent-tint: rgba(251, 191, 36, 0.12);
-      --bg-void: #090704;
-      --bg-panel: rgba(24, 17, 7, 0.74);
-      --bg-drawer: #120d05;
-    }
-    body[data-theme="emerald"] {
-      --accent: #10b981;
-      --accent-soft: #6ee7b7;
-      --accent-deep: #047857;
-      --accent-glow: rgba(16, 185, 129, 0.34);
-      --accent-border: rgba(16, 185, 129, 0.30);
-      --accent-tint: rgba(16, 185, 129, 0.12);
-      --bg-void: #020b08;
-      --bg-panel: rgba(4, 24, 18, 0.74);
-      --bg-drawer: #03140f;
-    }
-    body[data-theme="crimson"] {
-      --accent: #ff4d6d;
-      --accent-soft: #ff8fa3;
-      --accent-deep: #be123c;
-      --accent-glow: rgba(255, 77, 109, 0.34);
-      --accent-border: rgba(255, 77, 109, 0.30);
-      --accent-tint: rgba(255, 77, 109, 0.12);
-      --bg-void: #0d0306;
-      --bg-panel: rgba(28, 7, 14, 0.74);
-      --bg-drawer: #14040a;
-    }
-    body[data-theme="ice"] {
-      --accent: #e0f2fe;
-      --accent-soft: #bae6fd;
-      --accent-deep: #64748b;
-      --accent-glow: rgba(224, 242, 254, 0.3);
-      --accent-border: rgba(224, 242, 254, 0.28);
-      --accent-tint: rgba(224, 242, 254, 0.10);
-      --bg-void: #05080f;
-      --bg-panel: rgba(12, 18, 30, 0.76);
-      --bg-drawer: #080d17;
-    }
-
-    *, *::before, *::after { box-sizing: border-box; }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      height: 100%;
-      background: var(--bg-void);
-      color: var(--text-main);
-      font-family: var(--font-sans);
-      overflow: hidden;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    .mono { font-family: var(--font-mono); }
-
-    /* Background + Perspective Grid Floor */
-    .hud-bg {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      overflow: hidden;
-      pointer-events: none;
-    }
-    .bg-radial {
-      position: absolute;
-      inset: 0;
-      background:
-        radial-gradient(circle at 50% 24%, var(--accent-tint) 0%, transparent 58%),
-        linear-gradient(180deg, var(--bg-void) 0%, #020814 60%, var(--bg-void) 100%);
-    }
-    .horizon-glow {
-      position: absolute;
-      left: -12%;
-      right: -12%;
-      bottom: 40%;
-      height: 120px;
-      background: radial-gradient(ellipse at center, var(--accent-glow) 0%, transparent 72%);
-      filter: blur(22px);
-    }
-    .grid-floor-wrap {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 46%;
-      perspective: 300px;
-      perspective-origin: 50% 0%;
-      overflow: hidden;
-      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.85) 28%, rgba(0,0,0,1) 100%);
-      mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.85) 28%, rgba(0,0,0,1) 100%);
-      transition: opacity 0.3s ease;
-    }
-    body.no-grid .grid-floor-wrap,
-    body.no-grid .horizon-glow { opacity: 0; }
-    .grid-floor {
-      position: absolute;
-      left: -50%;
-      width: 200%;
-      top: 0;
-      height: 260%;
-      background-image:
-        linear-gradient(to right, var(--accent-border) 1px, transparent 1px),
-        linear-gradient(to bottom, var(--accent-border) 1px, transparent 1px);
-      background-size: 64px 64px;
-      transform: rotateX(70deg);
-      transform-origin: 50% 0%;
-      animation: gridMove 11s linear infinite;
-    }
-    @keyframes gridMove {
-      from { background-position: 0 0; }
-      to { background-position: 0 64px; }
-    }
-    .scanlines {
-      position: absolute;
-      inset: 0;
-      background: repeating-linear-gradient(
-        to bottom,
-        transparent 0px,
-        transparent 3px,
-        rgba(255, 255, 255, 0.015) 4px
-      );
-      transition: opacity 0.25s ease;
-    }
-    body.no-scan .scanlines { opacity: 0; }
-
-    /* Shell */
-    .hud-shell {
-      position: relative;
-      z-index: 1;
-      height: 100dvh;
-      max-width: 860px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      padding: 10px 12px 12px;
-      gap: 8px;
-    }
-
-    /* Status LED */
-    .status-led {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 12px var(--accent), 0 0 24px var(--accent);
-      animation: pulseSlow 2.4s ease-in-out infinite;
-    }
-    body[data-state="listening"] .status-led { background: var(--teal); box-shadow: 0 0 14px var(--teal); }
-    body[data-state="thinking"] .status-led { background: var(--amber); box-shadow: 0 0 14px var(--amber); }
-    body[data-state="speaking"] .status-led { animation: pulseFast 0.55s ease-in-out infinite; }
-    body[data-state="error"] .status-led { background: var(--red); box-shadow: 0 0 14px var(--red); }
-
-    @keyframes pulseSlow { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.55; transform: scale(0.86); } }
-    @keyframes pulseFast { 0%,100% { opacity: 1; transform: scale(1.22); } 50% { opacity: 0.6; transform: scale(0.9); } }
-
-    /* HUD Buttons */
-    .hud-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      border-radius: 10px;
-      background: rgba(5, 18, 40, 0.72);
-      border: 1px solid var(--accent-border);
-      color: var(--accent-soft);
-      cursor: pointer;
-      transition: background 0.2s, border-color 0.2s, transform 0.14s, color 0.2s;
-    }
-    .hud-btn:hover { background: var(--accent-tint); border-color: var(--accent); color: #fff; }
-    .hud-btn:active { transform: scale(0.95); }
-
-    /* Orb */
-    .orb-stage {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 2px 0 4px;
-      flex-shrink: 0;
-    }
-    .orb-btn {
-      position: relative;
-      width: 158px;
-      height: 158px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: transparent;
-      border: none;
-      padding: 0;
-      cursor: pointer;
-      --orb-scale: 1;
-      transition: width 0.25s ease, height 0.25s ease;
-    }
-    body.compact-orb .orb-btn { width: 108px; height: 108px; }
-    .orb-reticle {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-    }
-    .ring-outer { animation: spinCW 22s linear infinite; }
-    .ring-inner { animation: spinCCW 14s linear infinite; }
-    body[data-state="listening"] .ring-outer { animation-duration: 7s; }
-    body[data-state="thinking"] .ring-outer { animation-duration: 3.2s; }
-    body[data-state="speaking"] .ring-outer { animation-duration: 5s; }
-    body[data-state="speaking"] .ring-inner { animation-duration: 3.5s; }
-    @keyframes spinCW { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-    @keyframes spinCCW { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
-
-    .orb-halo {
-      position: absolute;
-      width: 72%;
-      height: 72%;
-      border-radius: 50%;
-      background: radial-gradient(circle, var(--accent-glow) 0%, transparent 72%);
-      transform: scale(var(--orb-scale));
-      transition: transform 0.08s ease-out;
-    }
-    .orb-core {
-      position: relative;
-      width: 56%;
-      height: 56%;
-      border-radius: 50%;
-      background: radial-gradient(circle at 36% 30%, #ffffff 0%, var(--accent-soft) 24%, var(--accent-deep) 64%, #021226 100%);
-      box-shadow: 0 0 28px var(--accent-glow), 0 0 64px var(--accent-glow), inset 0 0 20px rgba(255,255,255,0.6);
-      transform: scale(var(--orb-scale));
-      transition: transform 0.07s ease-out, box-shadow 0.25s ease;
-      overflow: hidden;
-    }
-    .orb-plasma {
-      position: absolute;
-      inset: -24%;
-      background: conic-gradient(from 0deg, transparent, rgba(255,255,255,0.42), transparent, var(--accent-glow), transparent);
-      animation: spinCW 5s linear infinite;
-      mix-blend-mode: screen;
-    }
-    .orb-spec {
-      position: absolute;
-      top: 14%;
-      left: 20%;
-      width: 34%;
-      height: 22%;
-      border-radius: 50%;
-      background: rgba(255,255,255,0.6);
-      filter: blur(5px);
-      transform: rotate(-18deg);
-    }
-    body[data-state="listening"] .orb-core {
-      box-shadow: 0 0 42px rgba(45, 212, 191, 0.85), 0 0 82px var(--accent-glow);
-      animation: orbListen 1.05s ease-in-out infinite;
-    }
-    body[data-state="thinking"] .orb-core {
-      box-shadow: 0 0 38px rgba(245, 158, 11, 0.72), 0 0 72px var(--accent-glow);
-    }
-    body[data-state="speaking"] .orb-core {
-      box-shadow: 0 0 46px var(--accent), 0 0 96px var(--accent-glow), inset 0 0 28px rgba(255,255,255,0.85);
-    }
-    @keyframes orbListen { 0%,100% { transform: scale(1); } 50% { transform: scale(1.09); } }
-
-    /* Transcript */
-    .transcript-box {
-      flex: 1;
-      min-height: 110px;
-      overflow-y: auto;
-      background: var(--bg-panel);
-      border: 1px solid var(--accent-border);
-      border-radius: 16px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      scroll-behavior: smooth;
-    }
-    .transcript-box::-webkit-scrollbar { width: 5px; }
-    .transcript-box::-webkit-scrollbar-thumb { background: var(--accent-border); border-radius: 99px; }
-
-    .msg { flex-shrink: 0; display: flex; flex-direction: column; gap: 5px; max-width: 90%; animation: fadeUp 0.2s ease-out; }
-    .msg.user { align-self: flex-end; align-items: flex-end; }
-    .msg.ultron { align-self: flex-start; align-items: flex-start; }
-    @keyframes fadeUp { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
-
-    .bubble {
-      padding: 9px 13px;
-      border-radius: 14px;
-      font-size: 0.9rem;
-      line-height: 1.48;
-      word-break: break-word;
-      white-space: pre-wrap;
-    }
-    .msg.user .bubble {
-      background: linear-gradient(135deg, var(--accent-tint), rgba(255,255,255,0.06));
-      border: 1px solid var(--accent-border);
-      border-bottom-right-radius: 4px;
-    }
-    .msg.ultron .bubble {
-      background: rgba(5, 18, 42, 0.88);
-      border: 1px solid rgba(255, 255, 255, 0.10);
-      border-bottom-left-radius: 4px;
-    }
-
-    .action-card {
-      width: 100%;
-      min-width: 220px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: rgba(3, 12, 28, 0.92);
-      border: 1px solid var(--accent-border);
-      font-size: 0.8rem;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    /* Mic Button */
-    .mic-btn {
-      position: relative;
-      width: 64px;
-      height: 64px;
-      border-radius: 50%;
-      border: 2px solid var(--accent);
-      background: radial-gradient(circle at 35% 30%, var(--accent-soft) 0%, var(--accent-deep) 60%, #03152c 100%);
-      color: #ffffff;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      box-shadow: 0 0 24px var(--accent-glow), inset 0 0 12px rgba(255,255,255,0.28);
-      transition: transform 0.14s, box-shadow 0.2s;
-    }
-    .mic-btn:active { transform: scale(0.93); }
-    .mic-btn.recording {
-      border-color: var(--teal);
-      background: radial-gradient(circle at 35% 30%, #2dd4bf 0%, #0284c7 62%, #042f2e 100%);
-      box-shadow: 0 0 36px rgba(45, 212, 191, 0.85);
-    }
-    .mic-btn.recording::after {
-      content: "";
-      position: absolute;
-      inset: -10px;
-      border-radius: 50%;
-      border: 2px solid var(--teal);
-      animation: pingRing 1.15s ease-out infinite;
-    }
-    @keyframes pingRing { 0% { transform: scale(0.92); opacity: 0.9; } 100% { transform: scale(1.36); opacity: 0; } }
-
-    .deck-toggle {
-      width: 72px;
-      height: 46px;
-      border-radius: 12px;
-      background: rgba(5, 18, 40, 0.78);
-      border: 1px solid rgba(255,255,255,0.14);
-      color: var(--text-muted);
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      font-size: 11px;
-      line-height: 1.15;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-    .deck-toggle.active {
-      border-color: var(--accent);
-      background: var(--accent-tint);
-      color: var(--accent);
-      box-shadow: 0 0 14px var(--accent-glow);
-    }
-
-    /* Quick chips */
-    .chips-strip {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 2px;
-      scrollbar-width: none;
-    }
-    .chips-strip::-webkit-scrollbar { display: none; }
-    .chip {
-      flex-shrink: 0;
-      padding: 5px 11px;
-      border-radius: 999px;
-      background: rgba(5, 18, 40, 0.76);
-      border: 1px solid var(--accent-border);
-      color: var(--accent-soft);
-      font-size: 12px;
-      cursor: pointer;
-      transition: background 0.2s, border-color 0.2s;
-    }
-    .chip:hover { background: var(--accent-tint); border-color: var(--accent); color: #fff; }
-
-    /* Drawer */
-    .drawer-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 3, 10, 0.74);
-      backdrop-filter: blur(4px);
-      z-index: 40;
-    }
-    .drawer {
-      position: fixed;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      width: min(460px, 100vw);
-      z-index: 50;
-      background: var(--bg-drawer);
-      border-left: 1px solid var(--accent-border);
-      display: flex;
-      flex-direction: column;
-      box-shadow: -14px 0 42px rgba(0,0,0,0.7);
-    }
-    .field {
-      width: 100%;
-      padding: 9px 11px;
-      border-radius: 9px;
-      background: rgba(2, 8, 22, 0.92);
-      border: 1px solid var(--accent-border);
-      color: var(--text-main);
-      font-size: 13px;
-      outline: none;
-    }
-    .field:focus { border-color: var(--accent); }
-    .lbl {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      letter-spacing: 0.06em;
-      color: var(--accent-soft);
-      margin-bottom: 4px;
-    }
-    .btn-primary {
-      padding: 10px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--accent);
-      background: linear-gradient(135deg, var(--accent-deep), var(--accent-tint));
-      color: #fff;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      cursor: pointer;
-    }
-    .btn-primary:hover { filter: brightness(1.16); }
-    .btn-sec {
-      padding: 8px 11px;
-      border-radius: 9px;
-      border: 1px solid var(--accent-border);
-      background: var(--accent-tint);
-      color: var(--accent);
-      font-family: var(--font-mono);
-      font-size: 11px;
-      letter-spacing: 0.05em;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .btn-sec:hover { background: rgba(255,255,255,0.12); color: #fff; }
-
-    .tab-btn {
-      padding: 10px 6px;
-      border: none;
-      border-bottom: 2px solid transparent;
-      background: transparent;
-      color: var(--text-muted);
-      font-family: var(--font-mono);
-      font-size: 11px;
-      letter-spacing: 0.05em;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .tab-btn.active {
-      color: var(--accent);
-      border-bottom-color: var(--accent);
-      background: var(--accent-tint);
-    }
-
-    /* Switch */
-    .switch-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 8px 10px;
-      border-radius: 10px;
-      background: rgba(255,255,255,0.03);
-      border: 1px solid rgba(255,255,255,0.08);
-      font-size: 13px;
-    }
-    .switch-row input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
-      accent-color: var(--accent);
-      cursor: pointer;
-    }
-  </style>
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <title>ULTRON // AI Command Console</title>
+  <link rel="stylesheet" href="./styles.css" />
 </head>
-<body data-state="idle" data-theme="cyan">
-  <!-- Background Atmosphere + Perspective Grid Floor -->
-  <div class="hud-bg" aria-hidden="true">
-    <div class="bg-radial"></div>
-    <div class="horizon-glow"></div>
-    <div class="grid-floor-wrap"><div class="grid-floor"></div></div>
-    <div class="scanlines"></div>
-  </div>
-
-  <!-- Main App Shell -->
-  <div class="hud-shell">
-    <!-- Top Header -->
-    <header class="flex items-center justify-between gap-2 shrink-0 px-0.5">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <span class="status-led shrink-0"></span>
-        <div class="min-w-0">
-          <h1 class="mono text-sm sm:text-base font-bold tracking-widest leading-tight truncate">
-            ULTRON <span style="color:var(--accent)">//</span> <span id="hdr-state">ONLINE</span>
-          </h1>
-          <div id="hdr-sub" class="mono text-xs truncate" style="color:var(--text-muted); font-size:11px;">
-            GEMINI 2.5 FLASH • VOICE: KORE
+<body data-state="idle" data-theme="obsidian">
+  <div class="shell">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">
+          <img src="./icons/favicon.png" alt="ULTRON" />
+        </div>
+        <div class="brand-info">
+          <div class="brand-row">
+            <h1 class="brand-name">ULTRON</h1>
+            <span class="state-pill"><span class="state-dot"></span><span id="hdr-state">READY</span></span>
           </div>
+          <div class="brand-meta mono" id="hdr-sub">GEMINI 2.5 FLASH · KORE</div>
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button id="btn-download-app" class="hud-btn h-9 px-2.5 mono text-xs" title="Download standalone app file">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
-          <span class="hidden sm:inline">SAVE</span>
+      <div class="topbar-actions">
+        <button id="btn-install-open" class="icon-btn accent-btn" type="button" title="Install ULTRON on Home Screen">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          <span class="mono">APP</span>
         </button>
-        <button id="btn-clear-chat" class="hud-btn w-9 h-9" title="New conversation">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        <button id="btn-reset-chat" class="icon-btn" type="button" title="New session" aria-label="New session">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
         </button>
-        <button id="btn-open-settings" class="hud-btn h-9 px-2.5 mono text-xs font-semibold" title="Open Settings & All Options">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 010 4h-.09c-.658.003-1.25.396-1.51 1z"/></svg>
-          <span class="hidden sm:inline">OPTIONS</span>
+        <button id="btn-settings" class="icon-btn" type="button" title="Settings & Instagram" aria-label="Open settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09c-.658.003-1.25.396-1.51 1z"/></svg>
+          <span class="btn-label-desktop mono">CONFIG</span>
         </button>
       </div>
     </header>
 
-    <!-- One-Click API Key Banner -->
-    <div id="key-banner" class="hidden shrink-0 rounded-xl px-3 py-2 text-xs text-center border border-amber-400/40 bg-amber-500/10 text-amber-200">
-      <span class="mono font-bold">KEY //</span> Gemini API key daal do taake Ultron full power mein chale —
-      <button id="btn-banner-key" class="underline font-semibold ml-1" style="color:var(--accent)">Add Key Now</button>
+    <!-- Missing API Key Strip -->
+    <div id="key-banner" class="notice-bar hidden">
+      <span>Gemini API key abhi set nahi hai — full AI mode on karne ke liye add karein.</span>
+      <button id="btn-banner-key" type="button">ADD KEY</button>
     </div>
 
-    <!-- Active Timers Bar (shows only when timers exist) -->
-    <div id="timers-bar" class="hidden shrink-0 flex flex-wrap gap-1.5 justify-center"></div>
+    <!-- Active Timers -->
+    <div id="timers-bar" class="timers-bar hidden"></div>
 
-    <!-- Glowing Orb Stage -->
-    <section class="orb-stage">
-      <div class="hidden sm:flex flex-col gap-1 mono absolute left-1 top-1" style="font-size:11px; color:var(--text-muted)">
-        <span id="meta-tasks">TASKS // 0</span>
-        <span id="meta-memory">MEM // 0</span>
-        <span id="meta-persona">MODE // ULTRON</span>
-      </div>
-      <div class="hidden sm:flex flex-col items-end gap-1 mono absolute right-1 top-1" style="font-size:11px; color:var(--text-muted)">
-        <span id="meta-wake">WAKE // OFF</span>
-        <span id="meta-key">KEY // MISSING</span>
-        <span id="meta-clock">--:--</span>
-      </div>
-
-      <button id="orb-btn" class="orb-btn" type="button" aria-label="Tap to speak to Ultron">
-        <svg class="orb-reticle ring-outer" viewBox="0 0 260 260" aria-hidden="true">
-          <circle cx="130" cy="130" r="122" fill="none" stroke="var(--accent-border)" stroke-width="1.4" stroke-dasharray="4 7" />
-          <circle cx="130" cy="130" r="110" fill="none" stroke="var(--accent)" stroke-opacity="0.7" stroke-width="2" stroke-dasharray="90 130 55 110" stroke-linecap="round" />
-          <line x1="130" y1="2" x2="130" y2="18" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" />
-          <line x1="130" y1="242" x2="130" y2="258" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" />
-          <line x1="2" y1="130" x2="18" y2="130" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" />
-          <line x1="242" y1="130" x2="258" y2="130" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" />
-        </svg>
-        <svg class="orb-reticle ring-inner" viewBox="0 0 260 260" aria-hidden="true">
-          <circle cx="130" cy="130" r="90" fill="none" stroke="var(--accent-soft)" stroke-opacity="0.7" stroke-width="1.8" stroke-dasharray="60 88 38 84" stroke-linecap="round" />
-          <circle cx="130" cy="130" r="76" fill="none" stroke="var(--accent-border)" stroke-width="1" />
-        </svg>
-        <div class="orb-halo"></div>
-        <div class="orb-core">
-          <div class="orb-plasma"></div>
-          <div class="orb-spec"></div>
-        </div>
+    <!-- Precision Acoustic Signal Core -->
+    <section class="core-stage" aria-label="Voice signal visualizer">
+      <button id="core-btn" class="core-wrap" type="button" aria-label="Tap to speak">
+        <canvas id="core-canvas"></canvas>
       </button>
-
-      <div id="state-label" class="mono text-xs tracking-widest text-center mt-1" style="color:var(--accent)">
-        ULTRON // STANDBY — TAP MIC OR TYPE
+      <div id="core-status" class="core-status mono">STANDBY · TAP SPEAK OR ENTER COMMAND</div>
+      <div id="live-caption" class="live-caption mono"></div>
+      <div class="telemetry-strip">
+        <div class="tel-cell"><span class="tel-k">KEY</span><span class="tel-v" id="tel-key">OFF</span></div>
+        <div class="tel-cell"><span class="tel-k">INSTAGRAM</span><span class="tel-v" id="tel-ig">UNLINKED</span></div>
+        <div class="tel-cell"><span class="tel-k">TASKS</span><span class="tel-v" id="tel-tasks">0</span></div>
+        <div class="tel-cell"><span class="tel-k">MEMORY</span><span class="tel-v" id="tel-mem">0</span></div>
       </div>
-      <div id="live-sub" class="mono text-xs text-center h-4 truncate max-w-full" style="color:var(--teal)"></div>
     </section>
 
-    <!-- Chat Transcript -->
-    <main id="transcript" class="transcript-box" aria-live="polite"></main>
+    <!-- Transcript -->
+    <main id="transcript" class="transcript" aria-live="polite"></main>
 
-    <!-- Bottom Command Deck -->
-    <footer class="shrink-0 flex flex-col gap-2">
-      <div class="chips-strip mono">
-        <button class="chip" data-action="briefing">Morning Briefing</button>
-        <button class="chip" data-action="weather">Weather</button>
-        <button class="chip" data-action="crypto">Crypto Prices</button>
-        <button class="chip" data-action="youtube">YouTube Stats</button>
-        <button class="chip" data-action="whatsapp">WhatsApp Link</button>
-        <button class="chip" data-action="timer">5m Timer</button>
-        <button class="chip" data-action="tasks">Tasks</button>
-        <button class="chip" data-prompt="Ek mast Hinglish joke sunao">Joke</button>
+    <!-- Command Deck -->
+    <footer class="deck">
+      <div class="cmd-strip" role="group" aria-label="Quick commands">
+        <button class="cmd-chip" data-action="briefing" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+          Briefing
+        </button>
+        <button class="cmd-chip" data-action="instagram" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>
+          Instagram
+        </button>
+        <button class="cmd-chip" data-action="weather" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+          Weather
+        </button>
+        <button class="cmd-chip" data-action="crypto" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+          Markets
+        </button>
+        <button class="cmd-chip" data-action="youtube" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="3"/><polygon points="10 9 15 12 10 15 10 9"/></svg>
+          YouTube
+        </button>
+        <button class="cmd-chip" data-action="whatsapp" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          WhatsApp
+        </button>
+        <button class="cmd-chip" data-action="tasks" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          Tasks
+        </button>
+        <button class="cmd-chip" data-action="timer" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/></svg>
+          Timer 5m
+        </button>
       </div>
 
-      <div class="flex items-center justify-center gap-4">
-        <button id="btn-wake" class="deck-toggle mono" type="button" aria-pressed="false" title="Toggle 'Hey Ultron' wake word">
-          <span class="w-2 h-2 rounded-full bg-slate-500" id="wake-dot"></span>
-          <span>HEY<br />ULTRON</span>
-        </button>
+      <div class="composer">
+        <form id="chat-form" class="composer-row" autocomplete="off">
+          <input id="chat-input" class="text-input" type="text" placeholder="Command likhein ya 'yaad rakhna...' bolein" />
+          <button class="send-btn" type="submit" aria-label="Send command">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
+        </form>
 
-        <button id="btn-mic" class="mic-btn" type="button" aria-label="Push to talk microphone">
-          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
-            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
-            <line x1="12" x2="12" y1="19" y2="22"/>
-          </svg>
-        </button>
+        <div class="voice-bar">
+          <button id="btn-wake" class="toggle-btn" type="button" aria-pressed="false">
+            <span class="ind"></span><span>HEY ULTRON</span>
+          </button>
 
-        <button id="btn-audio" class="deck-toggle active mono" type="button" aria-pressed="true" title="Toggle spoken replies">
-          <svg id="snd-on" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-          <svg id="snd-off" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
-          <span id="snd-lbl">AUDIO</span>
-        </button>
+          <button id="btn-mic" class="mic-trigger" type="button" aria-label="Push to talk">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+            <span id="mic-label">SPEAK</span>
+          </button>
+
+          <button id="btn-audio" class="toggle-btn active" type="button" aria-pressed="true">
+            <span class="ind"></span><span id="audio-lbl">AUDIO ON</span>
+          </button>
+        </div>
       </div>
-
-      <form id="chat-form" class="flex gap-2" autocomplete="off">
-        <input id="chat-input" type="text" class="field rounded-xl text-sm py-2.5" placeholder="Likho ya mic dabao... (e.g. yaad rakhna chai pasand hai)" />
-        <button type="submit" class="hud-btn w-12 shrink-0 rounded-xl" aria-label="Send">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-        </button>
-      </form>
     </footer>
   </div>
 
-  <!-- Slide-Over All-Options Control Panel -->
-  <div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
-  <aside id="drawer" class="drawer hidden" aria-label="ULTRON Control Panel">
-    <div class="flex items-center justify-between px-4 py-3 border-b" style="border-color:var(--accent-border)">
-      <div class="mono text-xs font-bold tracking-widest" style="color:var(--accent)">ULTRON // ALL OPTIONS</div>
-      <button id="btn-close-drawer" class="hud-btn w-8 h-8" aria-label="Close options">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+  <!-- Slide-Over Settings / Integrations Drawer -->
+  <div id="backdrop" class="backdrop hidden"></div>
+  <aside id="drawer" class="drawer hidden" aria-label="ULTRON Configuration">
+    <div class="drawer-head">
+      <div class="drawer-title">ULTRON // CONFIGURATION</div>
+      <button id="btn-close-drawer" class="icon-btn" type="button" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
 
-    <div class="grid grid-cols-4 border-b overflow-x-auto" style="border-color:var(--accent-border)">
-      <button class="tab-btn active" data-tab="tab-ai">KEYS & AI</button>
-      <button class="tab-btn" data-tab="tab-voice">VOICE & HUD</button>
-      <button class="tab-btn" data-tab="tab-tasks">TASKS</button>
-      <button class="tab-btn" data-tab="tab-memory">MEMORY</button>
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="tab-ai" role="tab">AI & KEY</button>
+      <button class="tab" data-tab="tab-ig" role="tab">INSTAGRAM</button>
+      <button class="tab" data-tab="tab-voice" role="tab">VOICE & UI</button>
+      <button class="tab" data-tab="tab-tasks" role="tab">TASKS</button>
+      <button class="tab" data-tab="tab-data" role="tab">DATA</button>
     </div>
 
-    <div class="flex-1 overflow-y-auto p-4 space-y-3.5">
-      <!-- TAB 1: KEYS & AI -->
-      <div id="tab-ai" class="tab-pane space-y-3">
-        <div>
-          <label class="lbl" for="opt-gemini-key">
-            <span>GEMINI API KEY</span>
-            <span id="badge-key" class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-400/40">MISSING</span>
-          </label>
-          <div class="flex gap-1.5">
-            <input id="opt-gemini-key" type="password" class="field" placeholder="Paste key from Google AI Studio..." />
-            <button id="btn-toggle-key-vis" type="button" class="btn-sec">SHOW</button>
+    <div class="drawer-body">
+      <!-- TAB 1: AI & KEY -->
+      <div id="tab-ai" class="pane">
+        <div class="panel-card">
+          <div class="field-wrap">
+            <label class="field-lbl" for="opt-gemini-key">
+              <span>GEMINI API KEY</span>
+              <span id="badge-key" class="badge">MISSING</span>
+            </label>
+            <div class="row">
+              <input id="opt-gemini-key" class="input mono" type="password" placeholder="AIza..." />
+              <button id="btn-toggle-key" class="btn" type="button">SHOW</button>
+            </div>
+            <div class="row" style="justify-content:space-between; margin-top:4px;">
+              <span class="hint"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio se free key ↗</a></span>
+              <button id="btn-test-key" class="btn" type="button">TEST KEY</button>
+            </div>
+            <div id="key-msg" class="hint mono"></div>
           </div>
-          <div class="flex items-center justify-between mt-1.5 text-xs" style="color:var(--text-muted)">
-            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="underline" style="color:var(--accent)">Free key yahan se lo ↗</a>
-            <button id="btn-test-key" type="button" class="btn-sec">TEST KEY</button>
-          </div>
-          <div id="key-test-msg" class="mono text-xs mt-1" style="color:var(--green)"></div>
+          <p class="hint" style="margin:0;">Key sirf aapke device browser mein save hoti hai — kisi server ya GitHub pe send nahi hoti.</p>
         </div>
 
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="lbl" for="opt-model">GEMINI MODEL</label>
-            <select id="opt-model" class="field">
-              <option value="gemini-2.5-flash">gemini-2.5-flash (Best)</option>
-              <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Fast)</option>
-              <option value="gemini-2.5-pro">gemini-2.5-pro (Smartest)</option>
-            </select>
+        <div class="panel-card">
+          <div class="grid-2">
+            <div class="field-wrap">
+              <label class="field-lbl" for="opt-model">MODEL</label>
+              <select id="opt-model" class="select">
+                <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+                <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+                <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+              </select>
+            </div>
+            <div class="field-wrap">
+              <label class="field-lbl" for="opt-nick">CALL ME</label>
+              <input id="opt-nick" class="input" type="text" placeholder="boss" />
+            </div>
           </div>
-          <div>
-            <label class="lbl" for="opt-nickname">YOUR NICKNAME</label>
-            <input id="opt-nickname" type="text" class="field" placeholder="boss" />
-          </div>
-        </div>
 
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="lbl" for="opt-persona">PERSONALITY</label>
-            <select id="opt-persona" class="field">
-              <option value="ultron">ULTRON (Witty Boss)</option>
-              <option value="jarvis">JARVIS (Formal)</option>
-              <option value="bestie">Best Friend (Funny)</option>
-              <option value="tutor">Coding / Study Tutor</option>
-              <option value="coach">Business Coach</option>
-            </select>
+          <div class="grid-2">
+            <div class="field-wrap">
+              <label class="field-lbl" for="opt-persona">PROFILE</label>
+              <select id="opt-persona" class="select">
+                <option value="ultron">ULTRON (Executive)</option>
+                <option value="jarvis">JARVIS (Formal)</option>
+                <option value="strategist">Strategist</option>
+                <option value="developer">Tech Architect</option>
+                <option value="coach">Performance Coach</option>
+              </select>
+            </div>
+            <div class="field-wrap">
+              <label class="field-lbl" for="opt-lang">LANGUAGE</label>
+              <select id="opt-lang" class="select">
+                <option value="Hinglish">Hinglish</option>
+                <option value="Roman Urdu">Roman Urdu</option>
+                <option value="English">English</option>
+                <option value="Hindi">Hindi</option>
+              </select>
+            </div>
           </div>
-          <div>
-            <label class="lbl" for="opt-lang">REPLY LANGUAGE</label>
-            <select id="opt-lang" class="field">
-              <option value="Hinglish">Hinglish (Mix)</option>
-              <option value="Roman Urdu">Roman Urdu</option>
-              <option value="English">English</option>
-              <option value="Hindi">Hindi</option>
-            </select>
-          </div>
-        </div>
 
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="lbl" for="opt-length">REPLY LENGTH</label>
-            <select id="opt-length" class="field">
-              <option value="short">Short (1–2 lines)</option>
-              <option value="medium">Medium</option>
-              <option value="detailed">Detailed</option>
-            </select>
+          <div class="grid-2">
+            <div class="field-wrap">
+              <label class="field-lbl" for="opt-length">RESPONSE LENGTH</label>
+              <select id="opt-length" class="select">
+                <option value="short">Concise (1–2 lines)</option>
+                <option value="medium">Balanced</option>
+                <option value="detailed">Detailed</option>
+              </select>
+            </div>
+            <div class="field-wrap">
+              <label class="field-lbl" for="opt-temp"><span>PRECISION / CREATIVITY</span><span id="temp-val">0.6</span></label>
+              <input id="opt-temp" type="range" min="0" max="1.5" step="0.1" value="0.6" style="accent-color:var(--accent); margin-top:8px;" />
+            </div>
           </div>
-          <div>
-            <label class="lbl" for="opt-temp"><span>CREATIVITY</span><span id="temp-val">0.7</span></label>
-            <input id="opt-temp" type="range" min="0" max="1.5" step="0.1" value="0.7" class="w-full mt-2" style="accent-color:var(--accent)" />
-          </div>
-        </div>
 
-        <div>
-          <label class="lbl" for="opt-custom-prompt">CUSTOM INSTRUCTIONS (OPTIONAL)</label>
-          <textarea id="opt-custom-prompt" rows="2" class="field" placeholder="e.g. Har jawab ke end mein ek motivating line bolo"></textarea>
-        </div>
-
-        <hr class="border-white/10" />
-        <div class="mono text-xs" style="color:var(--text-muted)">TOOLS & LOCATION</div>
-
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="lbl" for="opt-city">WEATHER CITY</label>
-            <input id="opt-city" type="text" class="field" placeholder="Karachi" />
-          </div>
-          <div>
-            <label class="lbl" for="opt-wa-cc">WHATSAPP CODE</label>
-            <select id="opt-wa-cc" class="field">
-              <option value="92">Pakistan (+92)</option>
-              <option value="91">India (+91)</option>
-              <option value="971">UAE (+971)</option>
-              <option value="44">UK (+44)</option>
-              <option value="1">USA (+1)</option>
-            </select>
+          <div class="field-wrap">
+            <label class="field-lbl" for="opt-custom">CUSTOM DIRECTIVE</label>
+            <textarea id="opt-custom" class="textarea" rows="2" placeholder="Optional instruction for every reply..."></textarea>
           </div>
         </div>
 
-        <div>
-          <label class="lbl" for="opt-yt-key">YOUTUBE API KEY (OPTIONAL)</label>
-          <input id="opt-yt-key" type="password" class="field" placeholder="YouTube Data API v3 key" />
-        </div>
-        <div>
-          <label class="lbl" for="opt-yt-channel">YOUTUBE CHANNEL ID OR @HANDLE</label>
-          <input id="opt-yt-channel" type="text" class="field" placeholder="@yourchannel ya UC..." />
+        <div class="panel-card">
+          <div class="section-label">LOCATION & WHATSAPP</div>
+          <div class="grid-2">
+            <div class="field-wrap">
+              <label class="field-lbl" for="opt-city">WEATHER CITY</label>
+              <input id="opt-city" class="input" type="text" placeholder="Karachi" />
+            </div>
+            <div class="field-wrap">
+              <label class="field-lbl" for="opt-wa-cc">WHATSAPP CODE</label>
+              <select id="opt-wa-cc" class="select">
+                <option value="92">Pakistan (+92)</option>
+                <option value="91">India (+91)</option>
+                <option value="971">UAE (+971)</option>
+                <option value="966">KSA (+966)</option>
+                <option value="44">UK (+44)</option>
+                <option value="1">USA (+1)</option>
+              </select>
+            </div>
+          </div>
         </div>
 
-        <button id="btn-save-ai" type="button" class="btn-primary w-full">SAVE ALL SETTINGS</button>
+        <button id="btn-save-ai" class="btn primary full" type="button">SAVE AI SETTINGS</button>
       </div>
 
-      <!-- TAB 2: VOICE & HUD -->
-      <div id="tab-voice" class="tab-pane hidden space-y-3">
-        <div>
-          <label class="lbl" for="opt-tts-mode">VOICE ENGINE</label>
-          <select id="opt-tts-mode" class="field">
-            <option value="auto">Auto (Gemini TTS → Browser fallback)</option>
-            <option value="browser">Browser Voice Only (Instant & Unlimited)</option>
-            <option value="gemini">Gemini TTS Only</option>
-          </select>
-        </div>
-
-        <div class="flex gap-2 items-end">
-          <div class="flex-1">
-            <label class="lbl" for="opt-voice">GEMINI VOICE (VOICE_NAME)</label>
-            <select id="opt-voice" class="field">
-              <option value="Kore">Kore (Default — Clear)</option>
-              <option value="Puck">Puck (Upbeat & Witty)</option>
-              <option value="Charon">Charon (Deep & Calm)</option>
-              <option value="Fenrir">Fenrir (Bold & Sharp)</option>
-              <option value="Aoede">Aoede (Warm & Friendly)</option>
-              <option value="Zephyr">Zephyr (Bright & Fast)</option>
-              <option value="Orus">Orus (Grounded)</option>
-              <option value="Leda">Leda (Light)</option>
-            </select>
+      <!-- TAB 2: INSTAGRAM CONNECT -->
+      <div id="tab-ig" class="pane hidden">
+        <div class="panel-card">
+          <div class="field-lbl">
+            <span>1 · QUICK PROFILE LINK</span>
+            <span id="badge-ig" class="badge">UNLINKED</span>
           </div>
-          <button id="btn-test-voice" type="button" class="btn-sec h-9">TEST</button>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="lbl" for="opt-stt-lang">MIC LANGUAGE</label>
-            <select id="opt-stt-lang" class="field">
-              <option value="en-IN">en-IN (Hinglish best)</option>
-              <option value="ur-PK">ur-PK (Urdu)</option>
-              <option value="hi-IN">hi-IN (Hindi)</option>
-              <option value="en-US">en-US (English)</option>
-            </select>
+          <div class="field-wrap">
+            <label class="field-lbl" for="ig-username">INSTAGRAM @USERNAME</label>
+            <input id="ig-username" class="input mono" type="text" placeholder="@yourhandle" />
           </div>
-          <div>
-            <label class="lbl" for="opt-rate"><span>SPEECH SPEED</span><span id="rate-val">1.0x</span></label>
-            <input id="opt-rate" type="range" min="0.7" max="1.4" step="0.05" value="1.0" class="w-full mt-2" style="accent-color:var(--accent)" />
+          <div class="grid-2">
+            <div class="field-wrap">
+              <label class="field-lbl" for="ig-niche">NICHE / CATEGORY</label>
+              <input id="ig-niche" class="input" type="text" placeholder="Tech, Business, Fitness..." />
+            </div>
+            <div class="field-wrap">
+              <label class="field-lbl" for="ig-goal">GOAL</label>
+              <input id="ig-goal" class="input" type="text" placeholder="10k followers, sales..." />
+            </div>
+          </div>
+          <div class="row">
+            <button id="btn-ig-save" class="btn primary" style="flex:1;" type="button">CONNECT PROFILE</button>
+            <button id="btn-ig-open" class="btn" type="button">OPEN IG ↗</button>
+          </div>
+          <div class="grid-2" id="ig-quick-tools">
+            <button class="btn" data-ig-task="reel" type="button">REEL SCRIPT</button>
+            <button class="btn" data-ig-task="caption" type="button">CAPTION + TAGS</button>
+            <button class="btn" data-ig-task="bio" type="button">UPGRADE BIO</button>
+            <button class="btn" data-ig-task="dm" type="button">DM REPLY DRAFT</button>
           </div>
         </div>
 
-        <div class="space-y-2 pt-1">
-          <label class="switch-row"><span>Auto-Speak Ultron Replies</span><input id="opt-autospeak" type="checkbox" checked /></label>
-          <label class="switch-row"><span>Sci-Fi Sound Effects (Beep)</span><input id="opt-sfx" type="checkbox" checked /></label>
-          <label class="switch-row"><span>Perspective Grid Floor</span><input id="opt-grid" type="checkbox" checked /></label>
-          <label class="switch-row"><span>Subtle HUD Scanlines</span><input id="opt-scan" type="checkbox" checked /></label>
-          <label class="switch-row"><span>Compact Orb (More Chat Space)</span><input id="opt-compact" type="checkbox" /></label>
-        </div>
-
-        <div>
-          <label class="lbl">HUD COLOR THEME</label>
-          <div class="grid grid-cols-5 gap-2 mt-1">
-            <button type="button" data-pick-theme="cyan" class="theme-pill rounded-lg py-2 mono text-xs border border-cyan-400/60 bg-cyan-500/20 text-cyan-200">Cyan</button>
-            <button type="button" data-pick-theme="gold" class="theme-pill rounded-lg py-2 mono text-xs border border-amber-400/60 bg-amber-500/20 text-amber-200">Gold</button>
-            <button type="button" data-pick-theme="emerald" class="theme-pill rounded-lg py-2 mono text-xs border border-emerald-400/60 bg-emerald-500/20 text-emerald-200">Green</button>
-            <button type="button" data-pick-theme="crimson" class="theme-pill rounded-lg py-2 mono text-xs border border-rose-400/60 bg-rose-500/20 text-rose-200">Red</button>
-            <button type="button" data-pick-theme="ice" class="theme-pill rounded-lg py-2 mono text-xs border border-slate-300/60 bg-slate-400/20 text-slate-100">Ice</button>
+        <div class="panel-card">
+          <div class="field-lbl">
+            <span>2 · LIVE GRAPH API (OPTIONAL)</span>
+            <span id="badge-ig-api" class="badge">API OFF</span>
           </div>
+          <p class="hint" style="margin:0;">Creator/Business accounts ke live followers, bio, aur recent posts ke likes/comments fetch karne ke liye. <strong>Password kabhi mat daalna.</strong></p>
+          <div class="field-wrap">
+            <label class="field-lbl" for="ig-user-id">INSTAGRAM USER / BUSINESS ID</label>
+            <input id="ig-user-id" class="input mono" type="text" placeholder="17841400..." />
+          </div>
+          <div class="field-wrap">
+            <label class="field-lbl" for="ig-token">META ACCESS TOKEN</label>
+            <div class="row">
+              <input id="ig-token" class="input mono" type="password" placeholder="IGAA... or EAA..." />
+              <button id="btn-toggle-ig-tok" class="btn" type="button">SHOW</button>
+            </div>
+          </div>
+          <div class="row">
+            <button id="btn-ig-test" class="btn primary" style="flex:1;" type="button">TEST & FETCH STATS</button>
+            <button id="btn-ig-disconnect" class="btn danger" type="button">CLEAR</button>
+          </div>
+          <div id="ig-api-msg" class="hint mono"></div>
+
+          <div id="ig-live-preview" class="hidden" style="display:flex; flex-direction:column; gap:8px;"></div>
+
+          <details class="details-guide">
+            <summary>Meta Access Token kaise banayein? (3 Steps)</summary>
+            <ol>
+              <li>Instagram ko <strong>Creator ya Business</strong> account mein switch karo.</li>
+              <li><a href="https://developers.facebook.com/apps/" target="_blank" rel="noopener noreferrer">developers.facebook.com ↗</a> pe app banao → <strong>Instagram</strong> product add karo.</li>
+              <li><strong>API Setup with Instagram Login</strong> se Access Token generate karo aur upar User ID + Token paste kar do.</li>
+            </ol>
+          </details>
         </div>
 
-        <button id="btn-save-voice" type="button" class="btn-primary w-full">SAVE VOICE & HUD</button>
-      </div>
-
-      <!-- TAB 3: TASKS -->
-      <div id="tab-tasks" class="tab-pane hidden space-y-3">
-        <form id="task-form" class="flex gap-1.5">
-          <input id="task-input" type="text" class="field" placeholder="Naya task add karo..." />
-          <button type="submit" class="btn-sec">ADD</button>
-        </form>
-        <div id="tasks-list" class="space-y-1.5"></div>
-        <div class="flex gap-2 pt-2">
-          <button id="btn-export-tasks" type="button" class="btn-sec flex-1">EXPORT tasks.md</button>
-          <button id="btn-clear-done" type="button" class="btn-sec flex-1">CLEAR DONE</button>
+        <div class="panel-card" id="ig-drafts-card">
+          <div class="field-lbl"><span>SAVED IG DRAFTS</span><span id="ig-draft-count">0</span></div>
+          <div id="ig-drafts-list" style="display:flex; flex-direction:column; gap:6px;"></div>
         </div>
       </div>
 
-      <!-- TAB 4: MEMORY & BACKUP -->
-      <div id="tab-memory" class="tab-pane hidden space-y-3">
-        <form id="mem-form" class="flex gap-1.5">
-          <input id="mem-input" type="text" class="field" placeholder="e.g. Mujhe black coffee pasand hai" />
-          <button type="submit" class="btn-sec">SAVE</button>
-        </form>
-        <div id="mem-list" class="space-y-1.5"></div>
+      <!-- TAB 3: VOICE & UI -->
+      <div id="tab-voice" class="pane hidden">
+        <div class="panel-card">
+          <div class="field-wrap">
+            <label class="field-lbl" for="opt-tts-mode">VOICE ENGINE</label>
+            <select id="opt-tts-mode" class="select">
+              <option value="auto">Auto (Gemini TTS → Browser fallback)</option>
+              <option value="browser">Browser Voice (Instant, Unlimited)</option>
+              <option value="gemini">Gemini TTS Only</option>
+            </select>
+          </div>
 
-        <hr class="border-white/10" />
-        <div class="mono text-xs" style="color:var(--text-muted)">WHATSAPP CONTACTS</div>
-        <form id="contact-form" class="grid grid-cols-12 gap-1.5">
-          <input id="contact-name" type="text" class="field col-span-4" placeholder="Name" />
-          <input id="contact-phone" type="text" class="field col-span-5" placeholder="92300..." />
-          <button type="submit" class="btn-sec col-span-3">ADD</button>
-        </form>
-        <div id="contacts-list" class="flex flex-wrap gap-1.5"></div>
+          <div class="row" style="align-items:flex-end;">
+            <div class="field-wrap" style="flex:1;">
+              <label class="field-lbl" for="opt-voice">VOICE_NAME (GEMINI TTS)</label>
+              <select id="opt-voice" class="select">
+                <option value="Kore">Kore — Clear & Firm</option>
+                <option value="Charon">Charon — Deep & Calm</option>
+                <option value="Fenrir">Fenrir — Bold & Crisp</option>
+                <option value="Orus">Orus — Grounded</option>
+                <option value="Puck">Puck — Energetic</option>
+                <option value="Aoede">Aoede — Warm</option>
+                <option value="Zephyr">Zephyr — Fast & Bright</option>
+                <option value="Leda">Leda — Light</option>
+              </select>
+            </div>
+            <button id="btn-test-voice" class="btn" type="button">TEST</button>
+          </div>
 
-        <hr class="border-white/10" />
-        <div class="mono text-xs" style="color:var(--text-muted)">BACKUP & STANDALONE APP</div>
-        <div class="grid grid-cols-2 gap-2">
-          <button id="btn-export-backup" type="button" class="btn-sec">EXPORT BACKUP</button>
-          <label class="btn-sec text-center cursor-pointer">
-            IMPORT BACKUP
-            <input id="import-backup-file" type="file" accept=".json" class="hidden" />
-          </label>
+          <div class="grid-2">
+            <div class="field-wrap">
+              <label class="field-lbl" for="opt-stt-lang">MIC LANGUAGE</label>
+              <select id="opt-stt-lang" class="select">
+                <option value="en-IN">en-IN (Hinglish)</option>
+                <option value="ur-PK">ur-PK (Urdu)</option>
+                <option value="hi-IN">hi-IN (Hindi)</option>
+                <option value="en-US">en-US (English)</option>
+              </select>
+            </div>
+            <div class="field-wrap">
+              <label class="field-lbl" for="opt-rate"><span>SPEED</span><span id="rate-val">1.0x</span></label>
+              <input id="opt-rate" type="range" min="0.75" max="1.35" step="0.05" value="1.0" style="accent-color:var(--accent); margin-top:8px;" />
+            </div>
+          </div>
+
+          <label class="switch-row"><span>Auto-Speak Replies</span><input id="opt-autospeak" type="checkbox" checked /></label>
+          <label class="switch-row"><span>Subtle Audio Cues</span><input id="opt-sfx" type="checkbox" checked /></label>
+          <label class="switch-row"><span>Compact Core Visualizer</span><input id="opt-compact" type="checkbox" /></label>
+          <label class="switch-row"><span>Show Message Timestamps</span><input id="opt-ts" type="checkbox" checked /></label>
         </div>
-        <button id="btn-download-app-2" type="button" class="btn-primary w-full">DOWNLOAD ULTRON.HTML (PHONE/PC)</button>
-        <button id="btn-export-chat" type="button" class="btn-sec w-full">EXPORT CHAT TRANSCRIPT</button>
-        <button id="btn-wipe-all" type="button" class="w-full py-2 rounded-lg mono text-xs border border-rose-500/40 text-rose-300 bg-rose-500/10 hover:bg-rose-500/20">RESET ALL DATA</button>
+
+        <div class="panel-card">
+          <div class="section-label">SURFACE THEME</div>
+          <div class="theme-grid">
+            <button class="theme-opt" data-pick-theme="obsidian" type="button"><span class="theme-swatch" style="background:#d8dee9;"></span>Obsidian</button>
+            <button class="theme-opt" data-pick-theme="titanium" type="button"><span class="theme-swatch" style="background:#d4af57;"></span>Titanium</button>
+            <button class="theme-opt" data-pick-theme="tactical" type="button"><span class="theme-swatch" style="background:#10b981;"></span>Tactical</button>
+            <button class="theme-opt" data-pick-theme="crimson" type="button"><span class="theme-swatch" style="background:#e11d48;"></span>Crimson</button>
+            <button class="theme-opt" data-pick-theme="slate" type="button"><span class="theme-swatch" style="background:#60a5fa;"></span>Slate</button>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="section-label">YOUTUBE DATA API (OPTIONAL)</div>
+          <div class="field-wrap">
+            <label class="field-lbl" for="opt-yt-key">YOUTUBE_API_KEY</label>
+            <input id="opt-yt-key" class="input mono" type="password" placeholder="YouTube Data API v3 key" />
+          </div>
+          <div class="field-wrap">
+            <label class="field-lbl" for="opt-yt-channel">CHANNEL ID OR @HANDLE</label>
+            <input id="opt-yt-channel" class="input mono" type="text" placeholder="@channel or UC..." />
+          </div>
+        </div>
+
+        <button id="btn-save-voice" class="btn primary full" type="button">SAVE VOICE & INTERFACE</button>
+      </div>
+
+      <!-- TAB 4: TASKS -->
+      <div id="tab-tasks" class="pane hidden">
+        <div class="panel-card">
+          <form id="task-form" class="row">
+            <input id="task-input" class="input" type="text" placeholder="Add new task..." />
+            <button class="btn primary" type="submit">ADD</button>
+          </form>
+          <div id="tasks-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+          <div class="grid-2">
+            <button id="btn-export-tasks" class="btn" type="button">EXPORT tasks.md</button>
+            <button id="btn-clear-done" class="btn" type="button">CLEAR DONE</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: DATA / MEMORY / CONTACTS / BACKUP -->
+      <div id="tab-data" class="pane hidden">
+        <div class="panel-card">
+          <div class="section-label">MEMORY (yaad rakhna...)</div>
+          <form id="mem-form" class="row">
+            <input id="mem-input" class="input" type="text" placeholder="Save personal fact..." />
+            <button class="btn primary" type="submit">SAVE</button>
+          </form>
+          <div id="mem-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+
+        <div class="panel-card">
+          <div class="section-label">WHATSAPP CONTACTS</div>
+          <form id="contact-form" class="row">
+            <input id="contact-name" class="input" type="text" placeholder="Name" style="max-width:120px;" />
+            <input id="contact-phone" class="input mono" type="text" placeholder="92300..." />
+            <button class="btn" type="submit">ADD</button>
+          </form>
+          <div id="contacts-list" class="contact-tags"></div>
+        </div>
+
+        <div class="panel-card">
+          <div class="section-label">APP & BACKUP</div>
+          <button id="btn-open-install-2" class="btn primary full" type="button">INSTALL ON HOME SCREEN</button>
+          <div class="grid-2">
+            <button id="btn-export-backup" class="btn" type="button">EXPORT JSON</button>
+            <label class="btn" style="cursor:pointer;">IMPORT JSON<input id="import-backup" type="file" accept=".json" class="hidden" /></label>
+          </div>
+          <div class="grid-2">
+            <button id="btn-download-html" class="btn" type="button">DOWNLOAD .HTML</button>
+            <button id="btn-export-chat" class="btn" type="button">EXPORT CHAT</button>
+          </div>
+          <button id="btn-wipe-all" class="btn danger full" type="button">RESET ALL DATA</button>
+        </div>
       </div>
     </div>
   </aside>
 
-  <!-- Toast -->
-  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full mono text-xs border shadow-lg" style="background:rgba(4,20,44,0.96); border-color:var(--accent); color:var(--text-main)"></div>
-
-  <script>
-    // =========================================================================
-    // Safe Storage (works in normal browsers AND sandboxed iframes!)
-    // =========================================================================
-    const memFallback = {};
-    const store = {
-      get(key, fallback) {
-        try {
-          const raw = window.localStorage.getItem(key);
-          return raw ? JSON.parse(raw) : fallback;
-        } catch {
-          return key in memFallback ? memFallback[key] : fallback;
-        }
-      },
-      set(key, val) {
-        memFallback[key] = val;
-        try { window.localStorage.setItem(key, JSON.stringify(val)); } catch {}
-      },
-      clear() {
-        Object.keys(memFallback).forEach(k => delete memFallback[k]);
-        try { window.localStorage.clear(); } catch {}
-      }
-    };
-
-    const STORAGE_KEY = "ultron_standalone_v2";
-    const DEFAULT_STATE = {
-      config: {
-        geminiKey: "",
-        model: "gemini-2.5-flash",
-        nickname: "boss",
-        persona: "ultron",
-        lang: "Hinglish",
-        length: "short",
-        temp: 0.7,
-        customPrompt: "",
-        city: "Karachi",
-        waCC: "92",
-        ytKey: "",
-        ytChannel: "",
-        ttsMode: "auto",
-        voiceName: "Kore",
-        sttLang: "en-IN",
-        speechRate: 1.0,
-        autoSpeak: true,
-        sfx: true,
-        showGrid: true,
-        showScan: true,
-        compactOrb: false,
-        theme: "cyan"
-      },
-      tasks: [
-        { id: "t1", text: "Subah morning briefing check karna", done: false },
-        { id: "t2", text: "Apni Gemini API key Options mein add karna", done: false },
-        { id: "t3", text: "Zaroori contacts WhatsApp list mein save karna", done: false }
-      ],
-      memories: [
-        { id: "m1", text: "Friendly short replies pasand hain", createdAt: new Date().toISOString() }
-      ],
-      contacts: {},
-      history: [] // Gemini multi-turn text history
-    };
-
-    const appData = Object.assign({}, DEFAULT_STATE, store.get(STORAGE_KEY, {}));
-    appData.config = Object.assign({}, DEFAULT_STATE.config, appData.config || {});
-    appData.tasks = Array.isArray(appData.tasks) ? appData.tasks : DEFAULT_STATE.tasks;
-    appData.memories = Array.isArray(appData.memories) ? appData.memories : [];
-    appData.contacts = appData.contacts && typeof appData.contacts === "object" ? appData.contacts : {};
-    appData.history = Array.isArray(appData.history) ? appData.history : [];
-
-    function persist() { store.set(STORAGE_KEY, appData); }
-
-    const PERSONAS = {
-      ultron: "You are ULTRON, a smart, witty, slightly futuristic personal assistant like Jarvis but better.",
-      jarvis: "You are JARVIS, a calm, polite, razor-sharp British-style butler AI assistant.",
-      bestie: "You are a hilarious, loyal best friend AI assistant who cracks light jokes and keeps vibes high.",
-      tutor: "You are a patient coding and study tutor AI. Break things down simply with clear examples.",
-      coach: "You are a sharp, energetic business and productivity coach AI focused on action."
-    };
-
-    const JOKES = [
-      "Boss, programmer ne fridge khola, butter dekha aur bola — 'Bug hai, ye toh RAM mein hona chahiye tha!'",
-      "Teacher: 'Tum itna late kyun aaye?' Student: 'Sir, WiFi reconnect hone ka wait kar raha tha!'",
-      "Boss, chai aur debugging mein ek hi farq hai — chai thandi ho jaati hai, aur bugs kabhi khatam nahi hote!",
-      "Dost: 'Bro life mein kya chal raha hai?' Main: 'Bas loading... 99% pe atki hui hai!'"
-    ];
-
-    const $ = id => document.getElementById(id);
-    const runtime = {
-      mode: "idle",
-      wakeEnabled: false,
-      wakePaused: false,
-      isRecording: false,
-      pttRec: null,
-      wakeRec: null,
-      audioCtx: null,
-      activeAudio: null,
-      rafId: null,
-      timers: []
-    };
-
-    // =========================================================================
-    // Helpers
-    // =========================================================================
-    function esc(s) {
-      return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-    }
-
-    function toast(msg, ms = 2500) {
-      const el = $("toast");
-      el.textContent = msg;
-      el.classList.remove("hidden");
-      clearTimeout(toast._t);
-      toast._t = setTimeout(() => el.classList.add("hidden"), ms);
-    }
-
-    function beep(freq = 640, dur = 0.07) {
-      if (!appData.config.sfx) return;
-      try {
-        if (!runtime.audioCtx) runtime.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const ctx = runtime.audioCtx;
-        if (ctx.state === "suspended") ctx.resume();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.value = freq;
-        gain.gain.setValueAtTime(0.05, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + dur);
-      } catch {}
-    }
-
-    function setMode(mode, label) {
-      runtime.mode = mode;
-      document.body.dataset.state = mode;
-      const defaults = {
-        idle: runtime.wakeEnabled ? "WAKE // LISTENING FOR 'HEY ULTRON'" : "ULTRON // STANDBY — TAP MIC OR TYPE",
-        listening: "LISTENING // BOLIYE " + (appData.config.nickname || "BOSS").toUpperCase() + "...",
-        thinking: "THINKING // NEURAL CORE ACTIVE...",
-        speaking: "SPEAKING // VOICE OUTPUT ACTIVE...",
-        error: "ALERT // CHECK SETTINGS"
-      };
-      $("state-label").textContent = label || defaults[mode] || "ULTRON // ONLINE";
-      $("hdr-state").textContent = mode === "idle" ? "ONLINE" : mode.toUpperCase();
-    }
-
-    function applyVisualConfig() {
-      const c = appData.config;
-      document.body.dataset.theme = c.theme || "cyan";
-      document.body.classList.toggle("no-grid", !c.showGrid);
-      document.body.classList.toggle("no-scan", !c.showScan);
-      document.body.classList.toggle("compact-orb", !!c.compactOrb);
-      $("hdr-sub").textContent = `${c.model.toUpperCase()} • VOICE: ${c.voiceName.toUpperCase()}`;
-      $("meta-tasks").textContent = `TASKS // ${appData.tasks.filter(t => !t.done).length}`;
-      $("meta-memory").textContent = `MEM // ${appData.memories.length}`;
-      $("meta-persona").textContent = `MODE // ${c.persona.toUpperCase()}`;
-      $("meta-key").textContent = c.geminiKey ? "KEY // READY" : "KEY // MISSING";
-      $("meta-wake").textContent = runtime.wakeEnabled ? "WAKE // ON" : "WAKE // OFF";
-      $("key-banner").classList.toggle("hidden", !!c.geminiKey);
-      const bk = $("badge-key");
-      bk.textContent = c.geminiKey ? "READY" : "MISSING";
-      bk.className = c.geminiKey
-        ? "px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/40"
-        : "px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-400/40";
-    }
-
-    function updateClock() {
-      $("meta-clock").textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
-    }
-
-    // =========================================================================
-    // Orb Visualizer & Voice (Gemini TTS + Browser SpeechSynthesis Fallback)
-    // =========================================================================
-    function stopOrbPulse() {
-      if (runtime.rafId) cancelAnimationFrame(runtime.rafId);
-      runtime.rafId = null;
-      $("orb-btn").style.setProperty("--orb-scale", "1");
-    }
-
-    function startFakeOrbPulse() {
-      stopOrbPulse();
-      let t = 0;
-      const step = () => {
-        t += 0.16;
-        $("orb-btn").style.setProperty("--orb-scale", (1.03 + Math.abs(Math.sin(t)) * 0.12).toFixed(3));
-        runtime.rafId = requestAnimationFrame(step);
-      };
-      step();
-    }
-
-    function stopSpeaking() {
-      if (runtime.activeAudio) {
-        try { runtime.activeAudio.pause(); } catch {}
-        runtime.activeAudio = null;
-      }
-      try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch {}
-      stopOrbPulse();
-    }
-
-    function pcmBase64ToWavUrl(base64Pcm, sampleRate = 24000) {
-      const bin = atob(base64Pcm);
-      const pcmLen = bin.length;
-      const buf = new ArrayBuffer(44 + pcmLen);
-      const view = new DataView(buf);
-      const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
-      writeStr(0, "RIFF");
-      view.setUint32(4, 36 + pcmLen, true);
-      writeStr(8, "WAVE");
-      writeStr(12, "fmt ");
-      view.setUint32(16, 16, true);
-      view.setUint16(20, 1, true);
-      view.setUint16(22, 1, true);
-      view.setUint32(24, sampleRate, true);
-      view.setUint32(28, sampleRate * 2, true);
-      view.setUint16(32, 2, true);
-      view.setUint16(34, 16, true);
-      writeStr(36, "data");
-      view.setUint32(40, pcmLen, true);
-      for (let i = 0; i < pcmLen; i++) view.setUint8(44 + i, bin.charCodeAt(i));
-      return URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
-    }
-
-    function cleanForSpeech(text) {
-      return String(text || "").replace(/https?:\/\/\S+/g, "").replace(/[*_`#>~|]/g, "").replace(/\s+/g, " ").trim().slice(0, 700);
-    }
-
-    function speakBrowser(text, onDone) {
-      if (!("speechSynthesis" in window) || !appData.config.autoSpeak) { onDone?.(); return; }
-      const u = new SpeechSynthesisUtterance(cleanForSpeech(text));
-      u.lang = appData.config.sttLang || "en-IN";
-      u.rate = Number(appData.config.speechRate) || 1.0;
-      u.onstart = () => { setMode("speaking", "SPEAKING // BROWSER VOICE"); startFakeOrbPulse(); };
-      u.onend = u.onerror = () => { stopOrbPulse(); onDone?.(); };
-      window.speechSynthesis.speak(u);
-    }
-
-    async function speakText(text, forceVoice, onDone) {
-      if (!appData.config.autoSpeak && !forceVoice) { onDone?.(); return; }
-      stopSpeaking();
-      const cleaned = cleanForSpeech(text);
-      if (!cleaned) { onDone?.(); return; }
-
-      const mode = appData.config.ttsMode || "auto";
-      if (mode === "browser" || !appData.config.geminiKey) {
-        if (mode === "gemini" && !appData.config.geminiKey) { toast("Gemini TTS ke liye API key add karo!"); onDone?.(); return; }
-        speakBrowser(cleaned, onDone);
-        return;
-      }
-
-      try {
-        const vName = forceVoice || appData.config.voiceName || "Kore";
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(appData.config.geminiKey)}`;
-        const resp = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: `Speak naturally in a friendly ${appData.config.lang} tone: ${cleaned}` }] }],
-            generationConfig: {
-              responseModalities: ["AUDIO"],
-              speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: vName } } }
-            }
-          })
-        });
-        if (!resp.ok) throw new Error("TTS HTTP " + resp.status);
-        const data = await resp.json();
-        const part = data.candidates?.[0]?.content?.parts?.find(p => p.inlineData?.data);
-        if (!part) throw new Error("No audio returned");
-        const rateMatch = String(part.inlineData.mimeType || "").match(/rate=(\d+)/);
-        const wavUrl = pcmBase64ToWavUrl(part.inlineData.data, rateMatch ? Number(rateMatch[1]) : 24000);
-        const audio = new Audio(wavUrl);
-        audio.playbackRate = Number(appData.config.speechRate) || 1.0;
-        runtime.activeAudio = audio;
-        audio.onplay = () => { setMode("speaking", `SPEAKING // ${vName.toUpperCase()}`); startFakeOrbPulse(); };
-        audio.onended = () => { stopOrbPulse(); URL.revokeObjectURL(wavUrl); runtime.activeAudio = null; onDone?.(); };
-        audio.onerror = () => { stopOrbPulse(); runtime.activeAudio = null; speakBrowser(cleaned, onDone); };
-        await audio.play();
-      } catch {
-        if (mode === "gemini") { toast("Gemini TTS fail hua — Browser voice try karo!"); onDone?.(); }
-        else speakBrowser(cleaned, onDone);
-      }
-    }
-
-    // =========================================================================
-    // Live Free Browser Tools (Weather, Crypto, YouTube, WhatsApp, Timer, Tasks, Memory)
-    // =========================================================================
-    const WMO = {
-      0:"Clear sky",1:"Mainly clear",2:"Partly cloudy",3:"Overcast",45:"Fog",
-      51:"Light drizzle",53:"Drizzle",61:"Light rain",63:"Rain",65:"Heavy rain",
-      80:"Rain showers",95:"Thunderstorm"
-    };
-
-    async function toolWeather(city) {
-      const target = (city || appData.config.city || "Karachi").trim();
-      const gResp = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(target)}&count=1&format=json`);
-      const gData = await gResp.json();
-      if (!gData.results?.length) return { ok: false, error: `City "${target}" nahi mili.` };
-      const loc = gData.results[0];
-      const wResp = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${loc.latitude}&longitude=${loc.longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&timezone=auto`);
-      const wData = await wResp.json();
-      const cur = wData.current || {};
-      return {
-        ok: true,
-        city: loc.name,
-        country: loc.country || "",
-        temp: cur.temperature_2m,
-        feels: cur.apparent_temperature,
-        humidity: cur.relative_humidity_2m,
-        wind: cur.wind_speed_10m,
-        condition: WMO[cur.weather_code] || "Mixed"
-      };
-    }
-
-    async function toolCrypto(ids = "bitcoin,ethereum,solana") {
-      const resp = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${encodeURIComponent(ids)}&vs_currencies=usd&include_24hr_change=true`);
-      if (!resp.ok) throw new Error("CoinGecko unavailable");
-      const data = await resp.json();
-      return { ok: true, coins: data };
-    }
-
-    async function toolYouTube(channelInput) {
-      const key = (appData.config.ytKey || "").trim();
-      const target = (channelInput || appData.config.ytChannel || "").trim();
-      if (!key || !target) return { ok: false, error: "Options > KEYS & AI mein YouTube API key aur Channel ID/@handle daalo." };
-      const param = target.startsWith("@") ? `forHandle=${encodeURIComponent(target)}` : `id=${encodeURIComponent(target)}`;
-      const resp = await fetch(`https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&${param}&key=${encodeURIComponent(key)}`);
-      const data = await resp.json();
-      const ch = data.items?.[0];
-      if (!ch) return { ok: false, error: `Channel "${target}" nahi mila.` };
-      return {
-        ok: true,
-        title: ch.snippet?.title || target,
-        handle: ch.snippet?.customUrl || "",
-        subs: Number(ch.statistics?.subscriberCount || 0),
-        views: Number(ch.statistics?.viewCount || 0),
-        videos: Number(ch.statistics?.videoCount || 0)
-      };
-    }
-
-    function toolWhatsApp(recipient, message) {
-      let digits = String(recipient || "").replace(/\D/g, "");
-      if (digits.length < 7) {
-        const low = String(recipient || "").trim().toLowerCase();
-        const found = Object.entries(appData.contacts).find(([k]) => k.toLowerCase() === low || k.toLowerCase().includes(low));
-        if (found) digits = String(found[1]).replace(/\D/g, "");
-      }
-      if (digits.length < 7) return { ok: false, error: `"${recipient}" ka number nahi mila — poora number do ya MEMORY tab mein contact save karo.` };
-      const cc = appData.config.waCC || "92";
-      if (digits.startsWith("0")) digits = cc + digits.slice(1);
-      else if (digits.length === 10) digits = cc + digits;
-      return { ok: true, phone: digits, message: message || "Assalam o alaikum!", url: `https://wa.me/${digits}?text=${encodeURIComponent(message || "Assalam o alaikum!")}` };
-    }
-
-    function toolAddMemory(text) {
-      const clean = String(text || "").trim();
-      if (!clean) return { ok: false };
-      if (!appData.memories.some(m => m.text.toLowerCase() === clean.toLowerCase())) {
-        appData.memories.push({ id: "m_" + Date.now().toString(36), text: clean, createdAt: new Date().toISOString() });
-        persist();
-        applyVisualConfig();
-      }
-      return { ok: true, text: clean };
-    }
-
-    function toolAddTask(text) {
-      const clean = String(text || "").trim();
-      if (!clean) return { ok: false };
-      appData.tasks.unshift({ id: "t_" + Date.now().toString(36), text: clean, done: false });
-      persist();
-      applyVisualConfig();
-      return { ok: true, text: clean };
-    }
-
-    function addTimer(seconds, label = "Timer") {
-      const id = "tm_" + Date.now().toString(36);
-      const endAt = Date.now() + seconds * 1000;
-      runtime.timers.push({ id, label, endAt });
-      renderTimers();
-      beep(880, 0.08);
-      return { ok: true, seconds, label };
-    }
-
-    function renderTimers() {
-      const bar = $("timers-bar");
-      if (!runtime.timers.length) { bar.classList.add("hidden"); bar.innerHTML = ""; return; }
-      bar.classList.remove("hidden");
-      bar.innerHTML = runtime.timers.map(t => {
-        const left = Math.max(0, Math.ceil((t.endAt - Date.now()) / 1000));
-        const mm = String(Math.floor(left / 60)).padStart(2, "0");
-        const ss = String(left % 60).padStart(2, "0");
-        return `<span class="mono text-xs px-2.5 py-1 rounded-full border" style="border-color:var(--accent); background:var(--accent-tint); color:var(--accent)">⏱ ${esc(t.label)} ${mm}:${ss}</span>`;
-      }).join("");
-    }
-
-    setInterval(() => {
-      if (!runtime.timers.length) return;
-      const done = runtime.timers.filter(t => t.endAt <= Date.now());
-      if (done.length) {
-        runtime.timers = runtime.timers.filter(t => t.endAt > Date.now());
-        for (const t of done) {
-          beep(980, 0.14);
-          setTimeout(() => beep(1200, 0.16), 180);
-          const msg = `${appData.config.nickname || "Boss"}, aapka "${t.label}" timer complete ho gaya!`;
-          appendMessage("ultron", msg);
-          speakText(msg, null, () => setMode("idle"));
-        }
-      }
-      renderTimers();
-    }, 1000);
-
-    // =========================================================================
-    // Gemini REST Brain (with Function Calling!)
-    // =========================================================================
-    const GEMINI_TOOLS = [{
-      functionDeclarations: [
-        { name: "get_weather", description: "Get live current weather for a city", parameters: { type: "OBJECT", properties: { city: { type: "STRING" } } } },
-        { name: "get_crypto_prices", description: "Get live crypto prices in USD (bitcoin, ethereum, solana)", parameters: { type: "OBJECT", properties: { ids: { type: "STRING" } } } },
-        { name: "get_youtube_stats", description: "Get YouTube channel stats", parameters: { type: "OBJECT", properties: { channel: { type: "STRING" } } } },
-        { name: "create_whatsapp_link", description: "Create a clickable wa.me WhatsApp link", parameters: { type: "OBJECT", properties: { recipient: { type: "STRING" }, message: { type: "STRING" } }, required: ["recipient","message"] } },
-        { name: "remember_fact", description: "Save a personal fact about the user into memory", parameters: { type: "OBJECT", properties: { fact: { type: "STRING" } }, required: ["fact"] } },
-        { name: "add_task", description: "Add a task to the user's task list", parameters: { type: "OBJECT", properties: { text: { type: "STRING" } }, required: ["text"] } },
-        { name: "set_timer", description: "Set a countdown timer in seconds", parameters: { type: "OBJECT", properties: { seconds: { type: "INTEGER" }, label: { type: "STRING" } }, required: ["seconds"] } }
-      ]
-    }];
-
-    function buildSystemPrompt() {
-      const c = appData.config;
-      const persona = PERSONAS[c.persona] || PERSONAS.ultron;
-      const lenRule = c.length === "short" ? "Keep replies very short (1–3 crisp sentences) for spoken voice."
-        : c.length === "medium" ? "Keep replies concise and clear (3–5 sentences)."
-        : "Give helpful, detailed answers when needed.";
-      const memText = appData.memories.map(m => `- ${m.text}`).join("\n") || "None yet";
-      const taskText = appData.tasks.filter(t => !t.done).map(t => `- ${t.text}`).join("\n") || "None";
-      const contactText = Object.entries(appData.contacts).map(([k,v]) => `${k}: ${v}`).join(", ") || "None";
-
-      return `${persona}
-Call the user "${c.nickname || "boss"}".
-Always understand and reply in friendly ${c.lang}. ${lenRule}
-Avoid heavy markdown or asterisks so replies sound great spoken aloud.
-If the user says "yaad rakhna" / "remember" or shares a personal preference, call remember_fact.
-Current time: ${new Date().toString()}
-Default weather city: ${c.city}
-${c.customPrompt ? "Extra user instruction: " + c.customPrompt : ""}
-
-ACTIVE TASKS:
-${taskText}
-
-SAVED MEMORY:
-${memText}
-
-SAVED WHATSAPP CONTACTS:
-${contactText}`;
-    }
-
-    async function runToolCall(name, args) {
-      try {
-        if (name === "get_weather") {
-          const r = await toolWeather(args.city);
-          return { res: r, card: r.ok ? { type: "weather", data: r } : null };
-        }
-        if (name === "get_crypto_prices") {
-          const r = await toolCrypto(args.ids || "bitcoin,ethereum,solana");
-          return { res: r, card: r.ok ? { type: "crypto", data: r.coins } : null };
-        }
-        if (name === "get_youtube_stats") {
-          const r = await toolYouTube(args.channel);
-          return { res: r, card: r.ok ? { type: "youtube", data: r } : null };
-        }
-        if (name === "create_whatsapp_link") {
-          const r = toolWhatsApp(args.recipient, args.message);
-          return { res: r, card: r.ok ? { type: "whatsapp", data: r } : null };
-        }
-        if (name === "remember_fact") {
-          const r = toolAddMemory(args.fact);
-          return { res: r, card: r.ok ? { type: "memory", data: r } : null };
-        }
-        if (name === "add_task") {
-          const r = toolAddTask(args.text);
-          return { res: r, card: r.ok ? { type: "task", data: r } : null };
-        }
-        if (name === "set_timer") {
-          const r = addTimer(Math.max(5, Number(args.seconds || 60)), args.label || "Timer");
-          return { res: r, card: null };
-        }
-      } catch (e) {
-        return { res: { ok: false, error: e.message }, card: null };
-      }
-      return { res: { ok: false, error: "Unknown tool" }, card: null };
-    }
-
-    async function callGemini(userText) {
-      const apiKey = appData.config.geminiKey.trim();
-      const model = appData.config.model || "gemini-2.5-flash";
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-
-      const recent = appData.history.slice(-12);
-      const contents = [...recent, { role: "user", parts: [{ text: userText }] }];
-      const cards = [];
-      let reply = "";
-
-      for (let hop = 0; hop < 3; hop++) {
-        const resp = await fetch(endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: buildSystemPrompt() }] },
-            contents,
-            tools: GEMINI_TOOLS,
-            generationConfig: { temperature: Number(appData.config.temp) || 0.7, maxOutputTokens: 550 }
-          })
-        });
-        if (!resp.ok) {
-          const errJson = await resp.json().catch(() => ({}));
-          throw new Error(errJson.error?.message || `Gemini HTTP ${resp.status}`);
-        }
-        const data = await resp.json();
-        const candidate = data.candidates?.[0]?.content;
-        const parts = candidate?.parts || [];
-        const fnCalls = parts.filter(p => p.functionCall);
-        if (!fnCalls.length) {
-          reply = parts.map(p => p.text || "").join("").trim();
-          break;
-        }
-        contents.push({ role: "model", parts });
-        const respParts = [];
-        for (const p of fnCalls) {
-          const { res, card } = await runToolCall(p.functionCall.name, p.functionCall.args || {});
-          if (card) cards.push(card);
-          respParts.push({ functionResponse: { name: p.functionCall.name, response: { result: res } } });
-        }
-        contents.push({ role: "user", parts: respParts });
-      }
-
-      if (!reply) reply = `Ho gaya ${appData.config.nickname || "boss"}!`;
-      appData.history.push({ role: "user", parts: [{ text: userText }] });
-      appData.history.push({ role: "model", parts: [{ text: reply }] });
-      appData.history = appData.history.slice(-20);
-      persist();
-      return { reply, cards };
-    }
-
-    // =========================================================================
-    // Rendering Messages & Action Cards
-    // =========================================================================
-    function renderCard(card) {
-      if (!card) return "";
-      const d = card.data;
-      if (card.type === "weather") {
-        return `<div class="action-card">
-          <div class="mono flex justify-between" style="font-size:11px;color:var(--accent)"><span>WEATHER // ${esc(d.city)}</span><span>${esc(d.country)}</span></div>
-          <div class="flex justify-between items-center"><strong class="text-lg">${esc(d.temp)}°C</strong><span>${esc(d.condition)}</span></div>
-          <div class="mono" style="font-size:11px;color:var(--text-muted)">FEELS ${esc(d.feels)}°C • HUM ${esc(d.humidity)}% • WIND ${esc(d.wind)} km/h</div>
-        </div>`;
-      }
-      if (card.type === "crypto") {
-        const rows = Object.entries(d).map(([name, info]) => {
-          const ch = Number(info.usd_24h_change || 0);
-          const col = ch >= 0 ? "text-emerald-300" : "text-rose-300";
-          return `<div class="flex justify-between mono text-xs"><span class="uppercase">${esc(name)}</span><span>$${Number(info.usd).toLocaleString()} <span class="${col}">${ch >= 0 ? "+" : ""}${ch.toFixed(2)}%</span></span></div>`;
-        }).join("");
-        return `<div class="action-card"><div class="mono" style="font-size:11px;color:var(--accent)">LIVE CRYPTO // USD</div>${rows}</div>`;
-      }
-      if (card.type === "youtube") {
-        return `<div class="action-card">
-          <div class="mono flex justify-between" style="font-size:11px;color:var(--accent)"><span>YOUTUBE // STATS</span><span>${esc(d.handle)}</span></div>
-          <strong>${esc(d.title)}</strong>
-          <div class="grid grid-cols-3 gap-2 mono text-xs pt-1">
-            <div><div style="color:var(--text-muted);font-size:10px">SUBS</div>${d.subs.toLocaleString()}</div>
-            <div><div style="color:var(--text-muted);font-size:10px">VIEWS</div>${d.views.toLocaleString()}</div>
-            <div><div style="color:var(--text-muted);font-size:10px">VIDEOS</div>${d.videos.toLocaleString()}</div>
-          </div>
-        </div>`;
-      }
-      if (card.type === "whatsapp") {
-        return `<div class="action-card">
-          <div class="mono flex justify-between" style="font-size:11px;color:var(--accent)"><span>WHATSAPP // READY</span><span>+${esc(d.phone)}</span></div>
-          <div>${esc(d.message)}</div>
-          <a href="${esc(d.url)}" target="_blank" rel="noopener noreferrer" class="text-center py-2 px-3 rounded-lg mono text-xs font-bold bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 hover:bg-emerald-500/30">OPEN WHATSAPP CHAT →</a>
-        </div>`;
-      }
-      if (card.type === "memory") {
-        return `<div class="action-card"><div class="mono" style="font-size:11px;color:var(--accent)">MEMORY // SAVED</div><div>"${esc(d.text)}"</div></div>`;
-      }
-      if (card.type === "task") {
-        return `<div class="action-card"><div class="mono" style="font-size:11px;color:var(--accent)">TASK // ADDED</div><div>${esc(d.text)}</div></div>`;
-      }
-      if (card.type === "whatsapp_form") {
-        return `<div class="action-card">
-          <div class="mono" style="font-size:11px;color:var(--accent)">WHATSAPP // QUICK SEND</div>
-          <input class="field wa-to" placeholder="Number ya saved contact naam..." />
-          <input class="field wa-msg" placeholder="Message likho..." />
-          <button type="button" class="btn-primary wa-go">OPEN WHATSAPP LINK</button>
-        </div>`;
-      }
-      return "";
-    }
-
-    function appendMessage(role, text, cards = []) {
-      const wrap = document.createElement("div");
-      wrap.className = `msg ${role}`;
-      const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-      const who = role === "user" ? (appData.config.nickname || "BOSS").toUpperCase() : "ULTRON";
-
-      const meta = document.createElement("div");
-      meta.className = "mono flex items-center gap-2";
-      meta.style.cssText = "font-size:11px; color:var(--text-muted)";
-      meta.innerHTML = `<span>${esc(who)} // ${time}</span>`;
-      if (role === "ultron" && text) {
-        const spk = document.createElement("button");
-        spk.type = "button";
-        spk.className = "px-1.5 py-0.5 rounded border text-xs";
-        spk.style.cssText = "font-size:10px; border-color:var(--accent-border); color:var(--accent)";
-        spk.textContent = "SPEAK";
-        spk.onclick = () => speakText(text, null, () => resumeWakeIfEnabled());
-        meta.appendChild(spk);
-      }
-
-      const bub = document.createElement("div");
-      bub.className = "bubble";
-      bub.textContent = text;
-      wrap.appendChild(meta);
-      wrap.appendChild(bub);
-
-      for (const c of cards) {
-        const h = renderCard(c);
-        if (h) {
-          const holder = document.createElement("div");
-          holder.className = "w-full";
-          holder.innerHTML = h;
-          if (c.type === "whatsapp_form") {
-            holder.querySelector(".wa-go").onclick = () => {
-              const to = holder.querySelector(".wa-to").value.trim();
-              const msg = holder.querySelector(".wa-msg").value.trim() || "Assalam o alaikum!";
-              const res = toolWhatsApp(to, msg);
-              if (res.ok) appendMessage("ultron", `Link ready hai ${appData.config.nickname || "boss"}!`, [{ type: "whatsapp", data: res }]);
-              else toast(res.error, 3400);
-            };
-          }
-          wrap.appendChild(holder);
-        }
-      }
-
-      const box = $("transcript");
-      box.appendChild(wrap);
-      box.scrollTop = box.scrollHeight;
-    }
-
-    // =========================================================================
-    // Handle User Input (Smart Offline Shortcuts + Full Gemini Brain!)
-    // =========================================================================
-    async function handleMessage(rawText) {
-      const text = String(rawText || "").trim();
-      if (!text) return;
-      pauseWakeTemp();
-      stopSpeaking();
-      beep(520, 0.05);
-      $("live-sub").textContent = "";
-      appendMessage("user", text);
-      setMode("thinking");
-
-      // Offline deterministic "yaad rakhna..." detection
-      const yaadMatch = text.match(/^(?:(?:hey|ok|hi)\s+ultron[\s,:-]+)?(?:yaad\s+rakh(?:na|o|iye)?|remember(?:\s+that)?)\s*[:,.-]?\s+(.+)$/i);
-      const localCards = [];
-      if (yaadMatch) {
-        const saved = toolAddMemory(yaadMatch[1]);
-        if (saved.ok) localCards.push({ type: "memory", data: saved });
-      }
-
-      // If no Gemini key, still handle useful built-in tools seamlessly!
-      if (!appData.config.geminiKey.trim()) {
-        const low = text.toLowerCase();
-        if (yaadMatch) {
-          const r = `Done ${appData.config.nickname}! Yaad rakh liya: "${yaadMatch[1]}".`;
-          appendMessage("ultron", r, localCards);
-          return speakText(r, null, () => resumeWakeIfEnabled());
-        }
-        if (low.includes("joke")) {
-          const j = JOKES[Math.floor(Math.random() * JOKES.length)];
-          appendMessage("ultron", j);
-          return speakText(j, null, () => resumeWakeIfEnabled());
-        }
-        const timerMatch = low.match(/(\d+)\s*(min|minute|sec|second)/);
-        if (timerMatch && low.includes("timer")) {
-          const n = Number(timerMatch[1]);
-          const secs = timerMatch[2].startsWith("min") ? n * 60 : n;
-          addTimer(secs, `${n} ${timerMatch[2]}`);
-          const r = `Done ${appData.config.nickname}! ${n} ${timerMatch[2]} ka timer lag gaya.`;
-          appendMessage("ultron", r);
-          return speakText(r, null, () => resumeWakeIfEnabled());
-        }
-        if (low.includes("weather") || low.includes("mausam")) return runQuickAction("weather");
-        if (low.includes("briefing")) return runQuickAction("briefing");
-        if (low.includes("crypto") || low.includes("btc") || low.includes("bitcoin")) return runQuickAction("crypto");
-        if (low.includes("task")) return runQuickAction("tasks");
-        if (low.includes("whatsapp")) return runQuickAction("whatsapp");
-        if (low.includes("youtube")) return runQuickAction("youtube");
-        const r = `Main online hoon ${appData.config.nickname}! Smart AI chat ke liye upar "OPTIONS" button dabao aur apni FREE Gemini API key paste kar do.`;
-        appendMessage("ultron", r);
-        setMode("idle");
-        return speakText(r, null, () => resumeWakeIfEnabled());
-      }
-
-      try {
-        const { reply, cards } = await callGemini(text);
-        const allCards = [...localCards, ...cards];
-        appendMessage("ultron", reply, allCards);
-        speakText(reply, null, () => resumeWakeIfEnabled());
-      } catch (err) {
-        setMode("error", "API ERROR // CHECK KEY");
-        const msg = `Oops ${appData.config.nickname}, Gemini connect nahi hua: ${err.message}. Agar aap preview pane mein hain to top-right SAVE button se ULTRON.html download karke apne browser mein khol lo, ya API key check karo.`;
-        appendMessage("ultron", msg, localCards);
-        setTimeout(() => resumeWakeIfEnabled(), 2200);
-      }
-    }
-
-    async function runQuickAction(action) {
-      pauseWakeTemp();
-      stopSpeaking();
-      const nick = appData.config.nickname || "boss";
-
-      if (action === "whatsapp") {
-        appendMessage("ultron", `Kisko message bhejna hai ${nick}? Number ya saved contact naam likh do:`, [{ type: "whatsapp_form", data: {} }]);
-        return resumeWakeIfEnabled();
-      }
-      if (action === "timer") {
-        addTimer(300, "5m Timer");
-        const msg = `Done ${nick}! 5 minute ka timer start ho gaya.`;
-        appendMessage("ultron", msg);
-        return speakText(msg, null, () => resumeWakeIfEnabled());
-      }
-      if (action === "tasks") {
-        const open = appData.tasks.filter(t => !t.done);
-        const msg = open.length
-          ? `${nick}, aapke ${open.length} active tasks hain: ${open.slice(0, 4).map(t => t.text).join("; ")}.`
-          : `Wah ${nick}, saare tasks complete hain!`;
-        appendMessage("ultron", msg);
-        return speakText(msg, null, () => resumeWakeIfEnabled());
-      }
-      if (action === "weather") {
-        setMode("thinking", "FETCHING WEATHER...");
-        try {
-          const w = await toolWeather();
-          if (!w.ok) throw new Error(w.error);
-          const msg = `${nick}, ${w.city} mein abhi ${w.temp}°C aur ${w.condition} hai.`;
-          appendMessage("ultron", msg, [{ type: "weather", data: w }]);
-          return speakText(msg, null, () => resumeWakeIfEnabled());
-        } catch (e) {
-          appendMessage("ultron", `Weather fetch error: ${e.message}`);
-          return resumeWakeIfEnabled();
-        }
-      }
-      if (action === "crypto") {
-        setMode("thinking", "FETCHING CRYPTO...");
-        try {
-          const c = await toolCrypto();
-          const btc = c.coins.bitcoin?.usd;
-          const msg = `${nick}, live crypto prices ready hain! Bitcoin abhi $${Number(btc || 0).toLocaleString()} pe hai.`;
-          appendMessage("ultron", msg, [{ type: "crypto", data: c.coins }]);
-          return speakText(msg, null, () => resumeWakeIfEnabled());
-        } catch (e) {
-          appendMessage("ultron", `Crypto fetch fail hua: ${e.message}`);
-          return resumeWakeIfEnabled();
-        }
-      }
-      if (action === "youtube") {
-        setMode("thinking", "FETCHING YOUTUBE...");
-        try {
-          const y = await toolYouTube();
-          if (!y.ok) { appendMessage("ultron", y.error); return resumeWakeIfEnabled(); }
-          const msg = `${nick}, ${y.title} pe ${y.subs.toLocaleString()} subscribers aur ${y.views.toLocaleString()} total views hain!`;
-          appendMessage("ultron", msg, [{ type: "youtube", data: y }]);
-          return speakText(msg, null, () => resumeWakeIfEnabled());
-        } catch (e) {
-          appendMessage("ultron", `YouTube error: ${e.message}`);
-          return resumeWakeIfEnabled();
-        }
-      }
-      if (action === "briefing") {
-        setMode("thinking", "PREPARING BRIEFING...");
-        const cards = [];
-        const parts = [`Assalam o alaikum ${nick}!`];
-        try {
-          const w = await toolWeather();
-          if (w.ok) { cards.push({ type: "weather", data: w }); parts.push(`${w.city} mein ${w.temp}°C, ${w.condition}.`); }
-        } catch {}
-        try {
-          const c = await toolCrypto();
-          if (c.ok) { cards.push({ type: "crypto", data: c.coins }); parts.push(`BTC $${Number(c.coins.bitcoin?.usd || 0).toLocaleString()}.`); }
-        } catch {}
-        const openTasks = appData.tasks.filter(t => !t.done);
-        parts.push(`${openTasks.length} active tasks pending hain.`);
-        const msg = parts.join(" ");
-        appendMessage("ultron", msg, cards);
-        return speakText(msg, null, () => resumeWakeIfEnabled());
-      }
-    }
-
-    // =========================================================================
-    // Voice Input (Push-to-Talk + Wake Word "Hey Ultron")
-    // =========================================================================
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-
-    function startPTT() {
-      if (runtime.isRecording) { try { runtime.pttRec?.stop(); } catch {} return; }
-      if (!SR) { toast("Voice mic ke liye Chrome/Edge/Safari mein SAVE karke kholo!"); return; }
-      stopSpeaking();
-      pauseWakeTemp();
-      beep(740, 0.06);
-      runtime.isRecording = true;
-      $("btn-mic").classList.add("recording");
-      setMode("listening");
-      $("live-sub").textContent = "";
-
-      const rec = new SR();
-      runtime.pttRec = rec;
-      rec.lang = appData.config.sttLang || "en-IN";
-      rec.interimResults = true;
-      rec.continuous = false;
-      let finalStr = "";
-      rec.onresult = (ev) => {
-        let interim = "";
-        for (let i = ev.resultIndex; i < ev.results.length; i++) {
-          if (ev.results[i].isFinal) finalStr += ev.results[i][0].transcript;
-          else interim += ev.results[i][0].transcript;
-        }
-        $("live-sub").textContent = (finalStr + " " + interim).trim();
-      };
-      rec.onerror = (ev) => {
-        if (ev.error === "not-allowed") toast("Mic permission allow karo!");
-        runtime.isRecording = false;
-        $("btn-mic").classList.remove("recording");
-        resumeWakeIfEnabled();
-      };
-      rec.onend = () => {
-        const heard = (finalStr || $("live-sub").textContent).trim();
-        runtime.isRecording = false;
-        $("btn-mic").classList.remove("recording");
-        if (heard) handleMessage(heard);
-        else resumeWakeIfEnabled();
-      };
-      try { rec.start(); } catch { runtime.isRecording = false; $("btn-mic").classList.remove("recording"); resumeWakeIfEnabled(); }
-    }
-
-    const WAKE_RE = /(?:hey|hi|ok|okay|hello|a)\s+ultron|हे\s+अल्ट्रॉन|अरे\s+अल्ट्रॉन/i;
-    function pauseWakeTemp() { runtime.wakePaused = true; try { runtime.wakeRec?.stop(); } catch {} }
-    function resumeWakeIfEnabled() {
-      setMode("idle");
-      if (runtime.wakeEnabled) { runtime.wakePaused = false; startWakeLoop(); }
-    }
-    function startWakeLoop() {
-      if (!runtime.wakeEnabled || runtime.wakePaused || runtime.isRecording || !SR) return;
-      try { runtime.wakeRec?.stop(); } catch {}
-      const rec = new SR();
-      runtime.wakeRec = rec;
-      rec.lang = appData.config.sttLang || "en-IN";
-      rec.continuous = true;
-      rec.interimResults = true;
-      rec.onresult = (ev) => {
-        if (!runtime.wakeEnabled || runtime.wakePaused || runtime.isRecording) return;
-        for (let i = ev.resultIndex; i < ev.results.length; i++) {
-          const heard = (ev.results[i][0].transcript || "").trim();
-          const m = heard.match(WAKE_RE);
-          if (m) {
-            pauseWakeTemp();
-            const rest = heard.slice(m.index + m[0].length).replace(/^[\s,.:;!?-]+/, "").trim();
-            if (ev.results[i].isFinal && rest.length > 2) handleMessage(rest);
-            else {
-              const wr = `Haan ${appData.config.nickname || "boss"}, boliye?`;
-              appendMessage("ultron", wr);
-              speakText(wr, null, () => startPTT());
-            }
-            return;
-          }
-        }
-      };
-      rec.onend = () => { if (runtime.wakeEnabled && !runtime.wakePaused && !runtime.isRecording && runtime.mode === "idle") setTimeout(startWakeLoop, 350); };
-      try { rec.start(); } catch {}
-    }
-
-    function toggleWake() {
-      if (runtime.wakeEnabled) {
-        runtime.wakeEnabled = false;
-        pauseWakeTemp();
-        $("btn-wake").classList.remove("active");
-        $("wake-dot").className = "w-2 h-2 rounded-full bg-slate-500";
-        applyVisualConfig();
-        setMode("idle");
-        toast("Wake word OFF");
-      } else {
-        if (!SR) { toast("Is browser mein wake word supported nahi hai."); return; }
-        runtime.wakeEnabled = true;
-        runtime.wakePaused = false;
-        $("btn-wake").classList.add("active");
-        $("wake-dot").className = "w-2 h-2 rounded-full bg-emerald-400 shadow";
-        applyVisualConfig();
-        setMode("idle");
-        startWakeLoop();
-        toast("Wake word ON — bolo 'Hey Ultron'!");
-      }
-    }
-
-    // =========================================================================
-    // Drawer Controls, Tasks, Memory, Contacts & Backup
-    // =========================================================================
-    function fillDrawerFields() {
-      const c = appData.config;
-      $("opt-gemini-key").value = c.geminiKey || "";
-      $("opt-model").value = c.model || "gemini-2.5-flash";
-      $("opt-nickname").value = c.nickname || "boss";
-      $("opt-persona").value = c.persona || "ultron";
-      $("opt-lang").value = c.lang || "Hinglish";
-      $("opt-length").value = c.length || "short";
-      $("opt-temp").value = c.temp ?? 0.7;
-      $("temp-val").textContent = String(c.temp ?? 0.7);
-      $("opt-custom-prompt").value = c.customPrompt || "";
-      $("opt-city").value = c.city || "Karachi";
-      $("opt-wa-cc").value = c.waCC || "92";
-      $("opt-yt-key").value = c.ytKey || "";
-      $("opt-yt-channel").value = c.ytChannel || "";
-      $("opt-tts-mode").value = c.ttsMode || "auto";
-      $("opt-voice").value = c.voiceName || "Kore";
-      $("opt-stt-lang").value = c.sttLang || "en-IN";
-      $("opt-rate").value = c.speechRate ?? 1.0;
-      $("rate-val").textContent = `${c.speechRate ?? 1.0}x`;
-      $("opt-autospeak").checked = !!c.autoSpeak;
-      $("opt-sfx").checked = !!c.sfx;
-      $("opt-grid").checked = !!c.showGrid;
-      $("opt-scan").checked = !!c.showScan;
-      $("opt-compact").checked = !!c.compactOrb;
-      renderTasksList();
-      renderMemoryList();
-    }
-
-    function saveDrawerAI() {
-      const c = appData.config;
-      c.geminiKey = $("opt-gemini-key").value.trim();
-      c.model = $("opt-model").value;
-      c.nickname = $("opt-nickname").value.trim() || "boss";
-      c.persona = $("opt-persona").value;
-      c.lang = $("opt-lang").value;
-      c.length = $("opt-length").value;
-      c.temp = Number($("opt-temp").value);
-      c.customPrompt = $("opt-custom-prompt").value.trim();
-      c.city = $("opt-city").value.trim() || "Karachi";
-      c.waCC = $("opt-wa-cc").value;
-      c.ytKey = $("opt-yt-key").value.trim();
-      c.ytChannel = $("opt-yt-channel").value.trim();
-      persist();
-      applyVisualConfig();
-      toast("Settings save ho gayi boss!");
-    }
-
-    function saveDrawerVoice() {
-      const c = appData.config;
-      c.ttsMode = $("opt-tts-mode").value;
-      c.voiceName = $("opt-voice").value;
-      c.sttLang = $("opt-stt-lang").value;
-      c.speechRate = Number($("opt-rate").value);
-      c.autoSpeak = $("opt-autospeak").checked;
-      c.sfx = $("opt-sfx").checked;
-      c.showGrid = $("opt-grid").checked;
-      c.showScan = $("opt-scan").checked;
-      c.compactOrb = $("opt-compact").checked;
-      persist();
-      applyVisualConfig();
-      toast("Voice & HUD updated!");
-    }
-
-    function renderTasksList() {
-      const el = $("tasks-list");
-      if (!appData.tasks.length) { el.innerHTML = `<div class="text-xs mono" style="color:var(--text-muted)">No tasks yet.</div>`; return; }
-      el.innerHTML = "";
-      appData.tasks.forEach(t => {
-        const row = document.createElement("div");
-        row.className = "flex items-center gap-2 p-2.5 rounded-lg border text-xs";
-        row.style.cssText = "background:rgba(255,255,255,0.03); border-color:rgba(255,255,255,0.09)";
-        const cb = document.createElement("input");
-        cb.type = "checkbox";
-        cb.checked = !!t.done;
-        cb.style.accentColor = "var(--accent)";
-        cb.onchange = () => { t.done = cb.checked; persist(); applyVisualConfig(); renderTasksList(); };
-        const span = document.createElement("span");
-        span.className = "flex-1 " + (t.done ? "line-through opacity-50" : "");
-        span.textContent = t.text;
-        const del = document.createElement("button");
-        del.className = "mono text-rose-300 text-xs px-1";
-        del.textContent = "DEL";
-        del.onclick = () => { appData.tasks = appData.tasks.filter(x => x.id !== t.id); persist(); applyVisualConfig(); renderTasksList(); };
-        row.append(cb, span, del);
-        el.appendChild(row);
-      });
-    }
-
-    function renderMemoryList() {
-      const el = $("mem-list");
-      if (!appData.memories.length) el.innerHTML = `<div class="text-xs mono" style="color:var(--text-muted)">No saved memories yet.</div>`;
-      else {
-        el.innerHTML = "";
-        appData.memories.forEach(m => {
-          const row = document.createElement("div");
-          row.className = "flex items-center gap-2 p-2.5 rounded-lg border text-xs";
-          row.style.cssText = "background:rgba(255,255,255,0.03); border-color:rgba(255,255,255,0.09)";
-          const span = document.createElement("span");
-          span.className = "flex-1";
-          span.textContent = m.text;
-          const del = document.createElement("button");
-          del.className = "mono text-rose-300 text-xs px-1";
-          del.textContent = "DEL";
-          del.onclick = () => { appData.memories = appData.memories.filter(x => x.id !== m.id); persist(); applyVisualConfig(); renderMemoryList(); };
-          row.append(span, del);
-          el.appendChild(row);
-        });
-      }
-      const cList = $("contacts-list");
-      const entries = Object.entries(appData.contacts);
-      cList.innerHTML = entries.length
-        ? entries.map(([n, p]) => `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full mono text-xs border" style="border-color:var(--accent-border); background:var(--accent-tint); color:var(--accent-soft)">${esc(n)}: ${esc(p)} <button type="button" data-del-c="${esc(n)}" class="text-rose-300 font-bold">×</button></span>`).join("")
-        : `<span class="text-xs mono" style="color:var(--text-muted)">No contacts saved</span>`;
-      cList.querySelectorAll("[data-del-c]").forEach(btn => {
-        btn.onclick = () => { delete appData.contacts[btn.dataset.delC]; persist(); renderMemoryList(); };
-      });
-    }
-
-    function openDrawer(tab = "tab-ai") {
-      $("drawer-backdrop").classList.remove("hidden");
-      $("drawer").classList.remove("hidden");
-      switchTab(tab);
-      fillDrawerFields();
-    }
-    function closeDrawer() {
-      $("drawer-backdrop").classList.add("hidden");
-      $("drawer").classList.add("hidden");
-    }
-    function switchTab(id) {
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === id));
-      document.querySelectorAll(".tab-pane").forEach(p => p.classList.toggle("hidden", p.id !== id));
-    }
-
-    function downloadFile(filename, content, type = "text/plain") {
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([content], { type }));
-      a.download = filename;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    }
-
-    const CLEAN_BOOT_HTML = document.documentElement.outerHTML;
-
-    function downloadSelfHtml() {
-      const html = "<!DOCTYPE html>\n" + CLEAN_BOOT_HTML;
-      downloadFile("ULTRON.html", html, "text/html");
-      toast("ULTRON.html download ho gaya! Phone/PC browser mein directly kholo.");
-    }
-
-    // =========================================================================
-    // Event Wiring
-    // =========================================================================
-    $("btn-open-settings").onclick = () => openDrawer("tab-ai");
-    $("btn-banner-key").onclick = () => openDrawer("tab-ai");
-    $("btn-close-drawer").onclick = closeDrawer;
-    $("drawer-backdrop").onclick = closeDrawer;
-    document.querySelectorAll(".tab-btn").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
-
-    $("btn-mic").onclick = startPTT;
-    $("orb-btn").onclick = startPTT;
-    $("btn-wake").onclick = toggleWake;
-
-    $("btn-audio").onclick = () => {
-      appData.config.autoSpeak = !appData.config.autoSpeak;
-      if (!appData.config.autoSpeak) stopSpeaking();
-      $("btn-audio").classList.toggle("active", appData.config.autoSpeak);
-      $("snd-on").classList.toggle("hidden", !appData.config.autoSpeak);
-      $("snd-off").classList.toggle("hidden", appData.config.autoSpeak);
-      $("snd-lbl").textContent = appData.config.autoSpeak ? "AUDIO" : "MUTE";
-      persist();
-    };
-
-    $("chat-form").onsubmit = (e) => {
-      e.preventDefault();
-      const val = $("chat-input").value.trim();
-      if (!val) return;
-      $("chat-input").value = "";
-      handleMessage(val);
-    };
-
-    document.querySelectorAll(".chip").forEach(ch => {
-      ch.onclick = () => ch.dataset.action ? runQuickAction(ch.dataset.action) : handleMessage(ch.dataset.prompt);
-    });
-
-    $("btn-clear-chat").onclick = () => {
-      appData.history = [];
-      persist();
-      $("transcript").innerHTML = "";
-      appendMessage("ultron", `Fresh start ${appData.config.nickname || "boss"}! Kya command hai?`);
-      toast("Chat cleared");
-    };
-
-    $("btn-toggle-key-vis").onclick = () => {
-      const inp = $("opt-gemini-key");
-      const show = inp.type === "password";
-      inp.type = show ? "text" : "password";
-      $("btn-toggle-key-vis").textContent = show ? "HIDE" : "SHOW";
-    };
-
-    $("btn-test-key").onclick = async () => {
-      const key = $("opt-gemini-key").value.trim();
-      const out = $("key-test-msg");
-      if (!key) { out.style.color = "var(--red)"; out.textContent = "Pehle API key paste karo!"; return; }
-      out.style.color = "var(--accent)";
-      out.textContent = "Testing connection...";
-      try {
-        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent($("opt-model").value)}:generateContent?key=${encodeURIComponent(key)}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ contents: [{ parts: [{ text: "Say OK in 2 words" }] }] })
-        });
-        if (!resp.ok) throw new Error("HTTP " + resp.status);
-        out.style.color = "var(--green)";
-        out.textContent = "✓ Connected! Key working!";
-        saveDrawerAI();
-      } catch (e) {
-        out.style.color = "var(--red)";
-        out.textContent = "✗ Error: " + e.message;
-      }
-    };
-
-    $("opt-temp").oninput = () => $("temp-val").textContent = $("opt-temp").value;
-    $("opt-rate").oninput = () => $("rate-val").textContent = `${$("opt-rate").value}x`;
-    $("btn-save-ai").onclick = saveDrawerAI;
-    $("btn-save-voice").onclick = saveDrawerVoice;
-
-    $("btn-test-voice").onclick = () => {
-      const v = $("opt-voice").value;
-      appData.config.voiceName = v;
-      appData.config.ttsMode = $("opt-tts-mode").value;
-      appData.config.speechRate = Number($("opt-rate").value);
-      toast(`Testing voice: ${v}`);
-      speakText(`Assalam o alaikum ${appData.config.nickname || "boss"}! Main Ultron hoon, bilkul ready.`, v, () => setMode("idle"));
-    };
-
-    document.querySelectorAll("[data-pick-theme]").forEach(btn => {
-      btn.onclick = () => { appData.config.theme = btn.dataset.pickTheme; persist(); applyVisualConfig(); };
-    });
-
-    $("task-form").onsubmit = (e) => {
-      e.preventDefault();
-      if (!$("task-input").value.trim()) return;
-      toolAddTask($("task-input").value);
-      $("task-input").value = "";
-      renderTasksList();
-      toast("Task added!");
-    };
-    $("btn-export-tasks").onclick = () => {
-      const md = "# ULTRON Tasks\n\n" + appData.tasks.map(t => `- [${t.done ? "x" : " "}] ${t.text}`).join("\n") + "\n";
-      downloadFile("tasks.md", md, "text/markdown");
-    };
-    $("btn-clear-done").onclick = () => {
-      appData.tasks = appData.tasks.filter(t => !t.done);
-      persist(); applyVisualConfig(); renderTasksList();
-    };
-
-    $("mem-form").onsubmit = (e) => {
-      e.preventDefault();
-      if (!$("mem-input").value.trim()) return;
-      toolAddMemory($("mem-input").value);
-      $("mem-input").value = "";
-      renderMemoryList();
-      toast("Memory saved!");
-    };
-
-    $("contact-form").onsubmit = (e) => {
-      e.preventDefault();
-      const n = $("contact-name").value.trim().toLowerCase();
-      const p = $("contact-phone").value.replace(/[^\d+]/g, "");
-      if (!n || p.length < 7) { toast("Valid naam aur number daalo!"); return; }
-      appData.contacts[n] = p;
-      $("contact-name").value = "";
-      $("contact-phone").value = "";
-      persist(); renderMemoryList();
-      toast("Contact saved!");
-    };
-
-    $("btn-export-backup").onclick = () => {
-      downloadFile("ultron-backup.json", JSON.stringify(appData, null, 2), "application/json");
-      toast("Backup exported!");
-    };
-    $("import-backup-file").onchange = (e) => {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      const r = new FileReader();
-      r.onload = () => {
-        try {
-          const parsed = JSON.parse(r.result);
-          Object.assign(appData, parsed);
-          persist(); applyVisualConfig(); fillDrawerFields();
-          toast("Backup restored!");
-        } catch { toast("Invalid backup file!"); }
-      };
-      r.readAsText(f);
-    };
-    $("btn-export-chat").onclick = () => {
-      const lines = Array.from($("transcript").querySelectorAll(".msg")).map(m => m.innerText.replace(/\n+/g, " "));
-      downloadFile("ultron-chat.txt", lines.join("\n\n"));
-    };
-    $("btn-download-app").onclick = downloadSelfHtml;
-    $("btn-download-app-2").onclick = downloadSelfHtml;
-    $("btn-wipe-all").onclick = () => {
-      store.clear();
-      toast("Data reset! Reloading...");
-      setTimeout(() => location.reload(), 600);
-    };
-
-    // Boot
-    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
-    }
-    applyVisualConfig();
-    updateClock();
-    setInterval(updateClock, 15000);
-    appendMessage(
-      "ultron",
-      `ULTRON ready hai ${appData.config.nickname || "boss"}! Koi setup nahi chahiye — upar "OPTIONS" dabao, apni Gemini API key paste karo, aur bolo ya type karo! (Yaad rakhna, timers, weather, crypto, WhatsApp links, tasks sab built-in hain.)`
-    );
-  </script>
+  <!-- Smart Home-Screen Install Modal -->
+  <div id="install-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="install-title">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div class="drawer-title" id="install-title">INSTALL ULTRON APP</div>
+        <button id="btn-close-install" class="icon-btn" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div id="install-status-badge" class="hint mono" style="color:var(--accent);"></div>
+
+      <!-- Native 1-Tap Install Button (appears on Chrome/Edge Android/Desktop) -->
+      <button id="btn-native-install" class="btn primary full hidden" type="button">INSTALL APP NOW (1-TAP)</button>
+
+      <!-- In-App Browser Warning (WhatsApp / Instagram / Chat WebView) -->
+      <div id="inapp-warning" class="panel-card hidden" style="border-color:rgba(234,179,8,0.4); background:rgba(234,179,8,0.08);">
+        <div class="mono" style="font-size:11px; color:#fde047; font-weight:700;">IN-APP BROWSER DETECTED</div>
+        <p class="hint" style="margin:0; color:#fef08a;">Yahan se app Home Screen pe install nahi hota. Neeche <strong>Open in Chrome</strong> dabao ya link copy karke Chrome/Safari mein kholo.</p>
+        <div class="grid-2">
+          <a id="btn-open-chrome" class="btn primary" href="#">OPEN IN CHROME</a>
+          <button id="btn-copy-url-warn" class="btn" type="button">COPY LINK</button>
+        </div>
+      </div>
+
+      <!-- Direct Copy Link Card -->
+      <div class="panel-card">
+        <div class="field-lbl"><span>DIRECT APP LINK</span><button id="btn-copy-url" class="btn" style="height:26px; font-size:10px;" type="button">COPY</button></div>
+        <input id="install-url-box" class="input mono" type="text" readonly value="https://imrancirrusintl-hub.github.io/ultron-ai/" />
+      </div>
+
+      <!-- Android Guide -->
+      <div class="panel-card">
+        <div class="section-label">ANDROID (CHROME)</div>
+        <div class="step-row"><span class="step-num">1</span><span>Link ko <strong>Google Chrome</strong> mein kholein (WhatsApp/in-app browser mein nahi).</span></div>
+        <div class="step-row"><span class="step-num">2</span><span>Top-right <strong>3 dots (⋮)</strong> → <strong>Install app</strong> ya <strong>Add to Home screen</strong> dabayein.</span></div>
+      </div>
+
+      <!-- iPhone Guide -->
+      <div class="panel-card">
+        <div class="section-label">IPHONE (SAFARI)</div>
+        <div class="step-row"><span class="step-num">1</span><span>Link ko <strong>Safari</strong> mein kholein.</span></div>
+        <div class="step-row"><span class="step-num">2</span><span>Bottom <strong>Share (↑)</strong> → <strong>Add to Home Screen</strong> → <strong>Add</strong> dabayein.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script src="./app.js"></script>
 </body>
 </html>

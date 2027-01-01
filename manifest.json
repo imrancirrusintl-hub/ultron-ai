@@ -1,25 +1,54 @@
 {
-  "name": "ULTRON — Personal AI Assistant",
+  "id": "/ultron-ai/",
+  "name": "ULTRON — AI Command Assistant",
   "short_name": "ULTRON",
-  "description": "Personal Hinglish AI voice assistant with Gemini 2.5 Flash, voice, wake word, tools & memory.",
+  "description": "Executive personal AI voice assistant powered by Gemini 2.5 Flash with voice, wake word, Instagram connect, tools, tasks, and memory.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait-primary",
-  "background_color": "#020611",
-  "theme_color": "#020611",
+  "background_color": "#07080b",
+  "theme_color": "#07080b",
+  "categories": ["productivity", "utilities"],
   "icons": [
     {
       "src": "./icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "./icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Morning Briefing",
+      "short_name": "Briefing",
+      "url": "./?action=briefing",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Instagram Studio",
+      "short_name": "Instagram",
+      "url": "./?tab=instagram",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
     }
   ]
 }
