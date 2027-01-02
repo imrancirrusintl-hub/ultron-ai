@@ -1,9 +1,9 @@
 {
   "id": "/ultron-ai/",
-  "name": "ULTRON — AI Command Assistant",
+  "name": "ULTRON",
   "short_name": "ULTRON",
-  "description": "Executive personal AI voice assistant powered by Gemini 2.5 Flash with voice, wake word, Instagram connect, tools, tasks, and memory.",
-  "start_url": "./",
+  "description": "Personal AI voice assistant with Gemini auto-model detection, voice, wake word, Instagram connect, tools, tasks, and memory.",
+  "start_url": "./?source=pwa",
   "scope": "./",
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],
@@ -41,13 +41,13 @@
     {
       "name": "Morning Briefing",
       "short_name": "Briefing",
-      "url": "./?action=briefing",
+      "url": "./?source=pwa&action=briefing",
       "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
     },
     {
       "name": "Instagram Studio",
       "short_name": "Instagram",
-      "url": "./?tab=instagram",
+      "url": "./?source=pwa&tab=instagram",
       "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
     }
   ]

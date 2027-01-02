@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#07080b" />
-  <meta name="description" content="ULTRON — Executive personal AI voice assistant powered by Gemini 2.5 Flash." />
+  <meta name="description" content="ULTRON — Personal AI voice assistant with Gemini auto-model detection, Instagram connect, tools, tasks, and memory." />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -17,23 +17,29 @@
 </head>
 <body data-state="idle" data-theme="obsidian">
   <div class="shell">
-    <!-- Header -->
+    <!-- Top Header -->
     <header class="topbar">
       <div class="brand">
-        <div class="brand-mark">
-          <img src="./icons/favicon.png" alt="ULTRON" />
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <circle cx="12" cy="12" r="9" stroke-dasharray="10 4"/>
+            <line x1="8" y1="10" x2="8" y2="14"/>
+            <line x1="12" y1="6.5" x2="12" y2="17.5"/>
+            <line x1="16" y1="10" x2="16" y2="14"/>
+          </svg>
         </div>
         <div class="brand-info">
           <div class="brand-row">
             <h1 class="brand-name">ULTRON</h1>
             <span class="state-pill"><span class="state-dot"></span><span id="hdr-state">READY</span></span>
           </div>
-          <div class="brand-meta mono" id="hdr-sub">GEMINI 2.5 FLASH · KORE</div>
+          <div class="brand-meta mono" id="hdr-sub">AUTO MODEL · KORE</div>
         </div>
       </div>
 
       <div class="topbar-actions">
-        <button id="btn-install-open" class="icon-btn accent-btn" type="button" title="Install ULTRON on Home Screen">
+        <!-- Strictly hidden via body.is-installed once installed on Home Screen -->
+        <button id="btn-install-open" class="icon-btn accent-btn install-only" type="button" title="Install ULTRON on Home Screen">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
           <span class="mono">APP</span>
         </button>
@@ -47,27 +53,29 @@
       </div>
     </header>
 
-    <!-- Missing API Key Strip -->
+    <!-- Slim API Key Banner (only shown if key not set) -->
     <div id="key-banner" class="notice-bar hidden">
-      <span>Gemini API key abhi set nahi hai — full AI mode on karne ke liye add karein.</span>
+      <span>Gemini API key add karein AI chat on karne ke liye.</span>
       <button id="btn-banner-key" type="button">ADD KEY</button>
     </div>
 
     <!-- Active Timers -->
     <div id="timers-bar" class="timers-bar hidden"></div>
 
-    <!-- Precision Acoustic Signal Core -->
+    <!-- Responsive Acoustic Signal Core -->
     <section class="core-stage" aria-label="Voice signal visualizer">
       <button id="core-btn" class="core-wrap" type="button" aria-label="Tap to speak">
         <canvas id="core-canvas"></canvas>
       </button>
-      <div id="core-status" class="core-status mono">STANDBY · TAP SPEAK OR ENTER COMMAND</div>
-      <div id="live-caption" class="live-caption mono"></div>
-      <div class="telemetry-strip">
-        <div class="tel-cell"><span class="tel-k">KEY</span><span class="tel-v" id="tel-key">OFF</span></div>
-        <div class="tel-cell"><span class="tel-k">INSTAGRAM</span><span class="tel-v" id="tel-ig">UNLINKED</span></div>
-        <div class="tel-cell"><span class="tel-k">TASKS</span><span class="tel-v" id="tel-tasks">0</span></div>
-        <div class="tel-cell"><span class="tel-k">MEMORY</span><span class="tel-v" id="tel-mem">0</span></div>
+      <div class="core-right">
+        <div id="core-status" class="core-status mono">STANDBY · TAP SPEAK OR TYPE</div>
+        <div id="live-caption" class="live-caption mono"></div>
+        <div class="telemetry-strip">
+          <div class="tel-cell"><span class="tel-k">API KEY</span><span class="tel-v" id="tel-key">OFF</span></div>
+          <div class="tel-cell"><span class="tel-k">INSTAGRAM</span><span class="tel-v" id="tel-ig">UNLINKED</span></div>
+          <div class="tel-cell"><span class="tel-k">TASKS</span><span class="tel-v" id="tel-tasks">0</span></div>
+          <div class="tel-cell"><span class="tel-k">MEMORY</span><span class="tel-v" id="tel-mem">0</span></div>
+        </div>
       </div>
     </section>
 
@@ -113,7 +121,7 @@
 
       <div class="composer">
         <form id="chat-form" class="composer-row" autocomplete="off">
-          <input id="chat-input" class="text-input" type="text" placeholder="Command likhein ya 'yaad rakhna...' bolein" />
+          <input id="chat-input" class="text-input" type="text" placeholder="Command likhein ya 'yaad rakhna...'" />
           <button class="send-btn" type="submit" aria-label="Send command">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
           </button>
@@ -123,12 +131,10 @@
           <button id="btn-wake" class="toggle-btn" type="button" aria-pressed="false">
             <span class="ind"></span><span>HEY ULTRON</span>
           </button>
-
           <button id="btn-mic" class="mic-trigger" type="button" aria-label="Push to talk">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
             <span id="mic-label">SPEAK</span>
           </button>
-
           <button id="btn-audio" class="toggle-btn active" type="button" aria-pressed="true">
             <span class="ind"></span><span id="audio-lbl">AUDIO ON</span>
           </button>
@@ -137,11 +143,11 @@
     </footer>
   </div>
 
-  <!-- Slide-Over Settings / Integrations Drawer -->
+  <!-- Slide-Over Configuration Drawer -->
   <div id="backdrop" class="backdrop hidden"></div>
   <aside id="drawer" class="drawer hidden" aria-label="ULTRON Configuration">
     <div class="drawer-head">
-      <div class="drawer-title">ULTRON // CONFIGURATION</div>
+      <div class="drawer-title">ULTRON // CONFIG</div>
       <button id="btn-close-drawer" class="icon-btn" type="button" aria-label="Close">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
@@ -165,44 +171,34 @@
               <span id="badge-key" class="badge">MISSING</span>
             </label>
             <div class="row">
-              <input id="opt-gemini-key" class="input mono" type="password" placeholder="AIza..." />
+              <input id="opt-gemini-key" class="input mono" type="password" placeholder="AIza..." autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" />
               <button id="btn-toggle-key" class="btn" type="button">SHOW</button>
             </div>
-            <div class="row" style="justify-content:space-between; margin-top:4px;">
-              <span class="hint"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio se free key ↗</a></span>
-              <button id="btn-test-key" class="btn" type="button">TEST KEY</button>
+            <div class="grid-2" style="margin-top:4px;">
+              <button id="btn-test-key" class="btn primary" type="button">SAVE & VERIFY</button>
+              <button id="btn-clear-key" class="btn danger" type="button">CLEAR KEY</button>
             </div>
-            <div id="key-msg" class="hint mono"></div>
+            <div id="key-msg" class="diag-box hidden"></div>
+            <span class="hint">Free key: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/apikey ↗</a> — Key sirf aapke device mein save hoti hai.</span>
           </div>
-          <p class="hint" style="margin:0;">Key sirf aapke device browser mein save hoti hai — kisi server ya GitHub pe send nahi hoti.</p>
         </div>
 
         <div class="panel-card">
-          <div class="grid-2">
-            <div class="field-wrap">
-              <label class="field-lbl" for="opt-model">MODEL</label>
-              <select id="opt-model" class="select">
-                <option value="gemini-2.5-flash">gemini-2.5-flash</option>
-                <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
-                <option value="gemini-2.5-pro">gemini-2.5-pro</option>
-              </select>
-            </div>
-            <div class="field-wrap">
-              <label class="field-lbl" for="opt-nick">CALL ME</label>
-              <input id="opt-nick" class="input" type="text" placeholder="boss" />
-            </div>
+          <div class="field-wrap">
+            <label class="field-lbl" for="opt-model">MODEL</label>
+            <select id="opt-model" class="select">
+              <option value="auto">Auto (Best Available)</option>
+              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+              <option value="gemini-3.8-flash">gemini-3.8-flash</option>
+              <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+              <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+            </select>
           </div>
 
           <div class="grid-2">
             <div class="field-wrap">
-              <label class="field-lbl" for="opt-persona">PROFILE</label>
-              <select id="opt-persona" class="select">
-                <option value="ultron">ULTRON (Executive)</option>
-                <option value="jarvis">JARVIS (Formal)</option>
-                <option value="strategist">Strategist</option>
-                <option value="developer">Tech Architect</option>
-                <option value="coach">Performance Coach</option>
-              </select>
+              <label class="field-lbl" for="opt-nick">CALL ME</label>
+              <input id="opt-nick" class="input" type="text" placeholder="boss" />
             </div>
             <div class="field-wrap">
               <label class="field-lbl" for="opt-lang">LANGUAGE</label>
@@ -217,43 +213,46 @@
 
           <div class="grid-2">
             <div class="field-wrap">
-              <label class="field-lbl" for="opt-length">RESPONSE LENGTH</label>
-              <select id="opt-length" class="select">
-                <option value="short">Concise (1–2 lines)</option>
-                <option value="medium">Balanced</option>
-                <option value="detailed">Detailed</option>
+              <label class="field-lbl" for="opt-persona">PROFILE</label>
+              <select id="opt-persona" class="select">
+                <option value="ultron">ULTRON</option>
+                <option value="jarvis">JARVIS</option>
+                <option value="strategist">Strategist</option>
+                <option value="developer">Architect</option>
+                <option value="coach">Coach</option>
               </select>
             </div>
             <div class="field-wrap">
-              <label class="field-lbl" for="opt-temp"><span>PRECISION / CREATIVITY</span><span id="temp-val">0.6</span></label>
-              <input id="opt-temp" type="range" min="0" max="1.5" step="0.1" value="0.6" style="accent-color:var(--accent); margin-top:8px;" />
+              <label class="field-lbl" for="opt-length">LENGTH</label>
+              <select id="opt-length" class="select">
+                <option value="short">Short</option>
+                <option value="medium">Medium</option>
+                <option value="detailed">Detailed</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field-wrap">
+              <label class="field-lbl" for="opt-city">CITY</label>
+              <input id="opt-city" class="input" type="text" placeholder="Karachi" />
+            </div>
+            <div class="field-wrap">
+              <label class="field-lbl" for="opt-wa-cc">WHATSAPP</label>
+              <select id="opt-wa-cc" class="select">
+                <option value="92">PK (+92)</option>
+                <option value="91">IN (+91)</option>
+                <option value="971">UAE (+971)</option>
+                <option value="966">KSA (+966)</option>
+                <option value="44">UK (+44)</option>
+                <option value="1">US (+1)</option>
+              </select>
             </div>
           </div>
 
           <div class="field-wrap">
             <label class="field-lbl" for="opt-custom">CUSTOM DIRECTIVE</label>
             <textarea id="opt-custom" class="textarea" rows="2" placeholder="Optional instruction for every reply..."></textarea>
-          </div>
-        </div>
-
-        <div class="panel-card">
-          <div class="section-label">LOCATION & WHATSAPP</div>
-          <div class="grid-2">
-            <div class="field-wrap">
-              <label class="field-lbl" for="opt-city">WEATHER CITY</label>
-              <input id="opt-city" class="input" type="text" placeholder="Karachi" />
-            </div>
-            <div class="field-wrap">
-              <label class="field-lbl" for="opt-wa-cc">WHATSAPP CODE</label>
-              <select id="opt-wa-cc" class="select">
-                <option value="92">Pakistan (+92)</option>
-                <option value="91">India (+91)</option>
-                <option value="971">UAE (+971)</option>
-                <option value="966">KSA (+966)</option>
-                <option value="44">UK (+44)</option>
-                <option value="1">USA (+1)</option>
-              </select>
-            </div>
           </div>
         </div>
 
@@ -269,23 +268,23 @@
           </div>
           <div class="field-wrap">
             <label class="field-lbl" for="ig-username">INSTAGRAM @USERNAME</label>
-            <input id="ig-username" class="input mono" type="text" placeholder="@yourhandle" />
+            <input id="ig-username" class="input mono" type="text" placeholder="@yourhandle" autocapitalize="off" autocorrect="off" />
           </div>
           <div class="grid-2">
             <div class="field-wrap">
-              <label class="field-lbl" for="ig-niche">NICHE / CATEGORY</label>
-              <input id="ig-niche" class="input" type="text" placeholder="Tech, Business, Fitness..." />
+              <label class="field-lbl" for="ig-niche">NICHE</label>
+              <input id="ig-niche" class="input" type="text" placeholder="Tech, Business..." />
             </div>
             <div class="field-wrap">
               <label class="field-lbl" for="ig-goal">GOAL</label>
-              <input id="ig-goal" class="input" type="text" placeholder="10k followers, sales..." />
+              <input id="ig-goal" class="input" type="text" placeholder="10k followers..." />
             </div>
           </div>
           <div class="row">
             <button id="btn-ig-save" class="btn primary" style="flex:1;" type="button">CONNECT PROFILE</button>
             <button id="btn-ig-open" class="btn" type="button">OPEN IG ↗</button>
           </div>
-          <div class="grid-2" id="ig-quick-tools">
+          <div class="grid-2">
             <button class="btn" data-ig-task="reel" type="button">REEL SCRIPT</button>
             <button class="btn" data-ig-task="caption" type="button">CAPTION + TAGS</button>
             <button class="btn" data-ig-task="bio" type="button">UPGRADE BIO</button>
@@ -298,37 +297,35 @@
             <span>2 · LIVE GRAPH API (OPTIONAL)</span>
             <span id="badge-ig-api" class="badge">API OFF</span>
           </div>
-          <p class="hint" style="margin:0;">Creator/Business accounts ke live followers, bio, aur recent posts ke likes/comments fetch karne ke liye. <strong>Password kabhi mat daalna.</strong></p>
+          <p class="hint" style="margin:0;">Creator/Business accounts ke live followers & posts ke liye. <strong>Password kabhi mat daalna.</strong></p>
           <div class="field-wrap">
-            <label class="field-lbl" for="ig-user-id">INSTAGRAM USER / BUSINESS ID</label>
+            <label class="field-lbl" for="ig-user-id">INSTAGRAM USER ID</label>
             <input id="ig-user-id" class="input mono" type="text" placeholder="17841400..." />
           </div>
           <div class="field-wrap">
             <label class="field-lbl" for="ig-token">META ACCESS TOKEN</label>
             <div class="row">
-              <input id="ig-token" class="input mono" type="password" placeholder="IGAA... or EAA..." />
+              <input id="ig-token" class="input mono" type="password" placeholder="IGAA... or EAA..." autocapitalize="off" autocomplete="off" />
               <button id="btn-toggle-ig-tok" class="btn" type="button">SHOW</button>
             </div>
           </div>
           <div class="row">
-            <button id="btn-ig-test" class="btn primary" style="flex:1;" type="button">TEST & FETCH STATS</button>
+            <button id="btn-ig-test" class="btn primary" style="flex:1;" type="button">TEST & FETCH</button>
             <button id="btn-ig-disconnect" class="btn danger" type="button">CLEAR</button>
           </div>
-          <div id="ig-api-msg" class="hint mono"></div>
-
+          <div id="ig-api-msg" class="diag-box hidden"></div>
           <div id="ig-live-preview" class="hidden" style="display:flex; flex-direction:column; gap:8px;"></div>
-
           <details class="details-guide">
             <summary>Meta Access Token kaise banayein? (3 Steps)</summary>
             <ol>
-              <li>Instagram ko <strong>Creator ya Business</strong> account mein switch karo.</li>
-              <li><a href="https://developers.facebook.com/apps/" target="_blank" rel="noopener noreferrer">developers.facebook.com ↗</a> pe app banao → <strong>Instagram</strong> product add karo.</li>
-              <li><strong>API Setup with Instagram Login</strong> se Access Token generate karo aur upar User ID + Token paste kar do.</li>
+              <li>Account ko <strong>Creator/Business</strong> mein switch karein.</li>
+              <li><a href="https://developers.facebook.com/apps/" target="_blank" rel="noopener noreferrer">developers.facebook.com ↗</a> pe app banakar <strong>Instagram</strong> add karein.</li>
+              <li><strong>API Setup with Instagram Login</strong> se token generate karke upar paste karein.</li>
             </ol>
           </details>
         </div>
 
-        <div class="panel-card" id="ig-drafts-card">
+        <div class="panel-card">
           <div class="field-lbl"><span>SAVED IG DRAFTS</span><span id="ig-draft-count">0</span></div>
           <div id="ig-drafts-list" style="display:flex; flex-direction:column; gap:6px;"></div>
         </div>
@@ -340,15 +337,14 @@
           <div class="field-wrap">
             <label class="field-lbl" for="opt-tts-mode">VOICE ENGINE</label>
             <select id="opt-tts-mode" class="select">
-              <option value="auto">Auto (Gemini TTS → Browser fallback)</option>
-              <option value="browser">Browser Voice (Instant, Unlimited)</option>
+              <option value="auto">Auto (Gemini TTS → System Voice)</option>
+              <option value="browser">System Voice (Instant, No Limit)</option>
               <option value="gemini">Gemini TTS Only</option>
             </select>
           </div>
-
           <div class="row" style="align-items:flex-end;">
             <div class="field-wrap" style="flex:1;">
-              <label class="field-lbl" for="opt-voice">VOICE_NAME (GEMINI TTS)</label>
+              <label class="field-lbl" for="opt-voice">VOICE_NAME</label>
               <select id="opt-voice" class="select">
                 <option value="Kore">Kore — Clear & Firm</option>
                 <option value="Charon">Charon — Deep & Calm</option>
@@ -356,13 +352,12 @@
                 <option value="Orus">Orus — Grounded</option>
                 <option value="Puck">Puck — Energetic</option>
                 <option value="Aoede">Aoede — Warm</option>
-                <option value="Zephyr">Zephyr — Fast & Bright</option>
+                <option value="Zephyr">Zephyr — Fast</option>
                 <option value="Leda">Leda — Light</option>
               </select>
             </div>
             <button id="btn-test-voice" class="btn" type="button">TEST</button>
           </div>
-
           <div class="grid-2">
             <div class="field-wrap">
               <label class="field-lbl" for="opt-stt-lang">MIC LANGUAGE</label>
@@ -375,20 +370,19 @@
             </div>
             <div class="field-wrap">
               <label class="field-lbl" for="opt-rate"><span>SPEED</span><span id="rate-val">1.0x</span></label>
-              <input id="opt-rate" type="range" min="0.75" max="1.35" step="0.05" value="1.0" style="accent-color:var(--accent); margin-top:8px;" />
+              <input id="opt-rate" type="range" min="0.75" max="1.35" step="0.05" value="1.0" style="accent-color:var(--accent); margin-top:10px;" />
             </div>
           </div>
-
           <label class="switch-row"><span>Auto-Speak Replies</span><input id="opt-autospeak" type="checkbox" checked /></label>
           <label class="switch-row"><span>Subtle Audio Cues</span><input id="opt-sfx" type="checkbox" checked /></label>
-          <label class="switch-row"><span>Compact Core Visualizer</span><input id="opt-compact" type="checkbox" /></label>
-          <label class="switch-row"><span>Show Message Timestamps</span><input id="opt-ts" type="checkbox" checked /></label>
+          <label class="switch-row"><span>Compact Core</span><input id="opt-compact" type="checkbox" /></label>
+          <label class="switch-row"><span>Show Timestamps</span><input id="opt-ts" type="checkbox" checked /></label>
         </div>
 
         <div class="panel-card">
           <div class="section-label">SURFACE THEME</div>
           <div class="theme-grid">
-            <button class="theme-opt" data-pick-theme="obsidian" type="button"><span class="theme-swatch" style="background:#d8dee9;"></span>Obsidian</button>
+            <button class="theme-opt" data-pick-theme="obsidian" type="button"><span class="theme-swatch" style="background:#e2e8f0;"></span>Obsidian</button>
             <button class="theme-opt" data-pick-theme="titanium" type="button"><span class="theme-swatch" style="background:#d4af57;"></span>Titanium</button>
             <button class="theme-opt" data-pick-theme="tactical" type="button"><span class="theme-swatch" style="background:#10b981;"></span>Tactical</button>
             <button class="theme-opt" data-pick-theme="crimson" type="button"><span class="theme-swatch" style="background:#e11d48;"></span>Crimson</button>
@@ -408,7 +402,7 @@
           </div>
         </div>
 
-        <button id="btn-save-voice" class="btn primary full" type="button">SAVE VOICE & INTERFACE</button>
+        <button id="btn-save-voice" class="btn primary full" type="button">SAVE VOICE & UI</button>
       </div>
 
       <!-- TAB 4: TASKS -->
@@ -440,7 +434,7 @@
         <div class="panel-card">
           <div class="section-label">WHATSAPP CONTACTS</div>
           <form id="contact-form" class="row">
-            <input id="contact-name" class="input" type="text" placeholder="Name" style="max-width:120px;" />
+            <input id="contact-name" class="input" type="text" placeholder="Name" style="max-width:110px;" />
             <input id="contact-phone" class="input mono" type="text" placeholder="92300..." />
             <button class="btn" type="submit">ADD</button>
           </form>
@@ -449,13 +443,14 @@
 
         <div class="panel-card">
           <div class="section-label">APP & BACKUP</div>
-          <button id="btn-open-install-2" class="btn primary full" type="button">INSTALL ON HOME SCREEN</button>
+          <!-- Hidden automatically when installed as an app -->
+          <button id="btn-open-install-2" class="btn primary full install-only" type="button">INSTALL ON HOME SCREEN</button>
           <div class="grid-2">
             <button id="btn-export-backup" class="btn" type="button">EXPORT JSON</button>
             <label class="btn" style="cursor:pointer;">IMPORT JSON<input id="import-backup" type="file" accept=".json" class="hidden" /></label>
           </div>
           <div class="grid-2">
-            <button id="btn-download-html" class="btn" type="button">DOWNLOAD .HTML</button>
+            <button id="btn-download-html" class="btn" type="button">SAVE .HTML</button>
             <button id="btn-export-chat" class="btn" type="button">EXPORT CHAT</button>
           </div>
           <button id="btn-wipe-all" class="btn danger full" type="button">RESET ALL DATA</button>
@@ -464,8 +459,8 @@
     </div>
   </aside>
 
-  <!-- Smart Home-Screen Install Modal -->
-  <div id="install-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="install-title">
+  <!-- Smart Install Modal (never shown when body.is-installed) -->
+  <div id="install-modal" class="modal hidden install-only" role="dialog" aria-modal="true" aria-labelledby="install-title">
     <div class="modal-box">
       <div class="modal-head">
         <div class="drawer-title" id="install-title">INSTALL ULTRON APP</div>
@@ -473,46 +468,34 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
-
       <div id="install-status-badge" class="hint mono" style="color:var(--accent);"></div>
-
-      <!-- Native 1-Tap Install Button (appears on Chrome/Edge Android/Desktop) -->
       <button id="btn-native-install" class="btn primary full hidden" type="button">INSTALL APP NOW (1-TAP)</button>
-
-      <!-- In-App Browser Warning (WhatsApp / Instagram / Chat WebView) -->
       <div id="inapp-warning" class="panel-card hidden" style="border-color:rgba(234,179,8,0.4); background:rgba(234,179,8,0.08);">
         <div class="mono" style="font-size:11px; color:#fde047; font-weight:700;">IN-APP BROWSER DETECTED</div>
-        <p class="hint" style="margin:0; color:#fef08a;">Yahan se app Home Screen pe install nahi hota. Neeche <strong>Open in Chrome</strong> dabao ya link copy karke Chrome/Safari mein kholo.</p>
+        <p class="hint" style="margin:0; color:#fef08a;">Yahan se install nahi hota — link copy karke Chrome ya Safari mein kholein.</p>
         <div class="grid-2">
           <a id="btn-open-chrome" class="btn primary" href="#">OPEN IN CHROME</a>
           <button id="btn-copy-url-warn" class="btn" type="button">COPY LINK</button>
         </div>
       </div>
-
-      <!-- Direct Copy Link Card -->
       <div class="panel-card">
-        <div class="field-lbl"><span>DIRECT APP LINK</span><button id="btn-copy-url" class="btn" style="height:26px; font-size:10px;" type="button">COPY</button></div>
+        <div class="field-lbl"><span>DIRECT APP LINK</span><button id="btn-copy-url" class="btn" style="height:28px; font-size:10px;" type="button">COPY</button></div>
         <input id="install-url-box" class="input mono" type="text" readonly value="https://imrancirrusintl-hub.github.io/ultron-ai/" />
       </div>
-
-      <!-- Android Guide -->
       <div class="panel-card">
         <div class="section-label">ANDROID (CHROME)</div>
-        <div class="step-row"><span class="step-num">1</span><span>Link ko <strong>Google Chrome</strong> mein kholein (WhatsApp/in-app browser mein nahi).</span></div>
-        <div class="step-row"><span class="step-num">2</span><span>Top-right <strong>3 dots (⋮)</strong> → <strong>Install app</strong> ya <strong>Add to Home screen</strong> dabayein.</span></div>
+        <div class="step-row"><span class="step-num">1</span><span>Link ko <strong>Google Chrome</strong> mein kholein.</span></div>
+        <div class="step-row"><span class="step-num">2</span><span>Top-right <strong>3 dots (⋮)</strong> → <strong>Install app</strong> / <strong>Add to Home screen</strong>.</span></div>
       </div>
-
-      <!-- iPhone Guide -->
       <div class="panel-card">
         <div class="section-label">IPHONE (SAFARI)</div>
         <div class="step-row"><span class="step-num">1</span><span>Link ko <strong>Safari</strong> mein kholein.</span></div>
-        <div class="step-row"><span class="step-num">2</span><span>Bottom <strong>Share (↑)</strong> → <strong>Add to Home Screen</strong> → <strong>Add</strong> dabayein.</span></div>
+        <div class="step-row"><span class="step-num">2</span><span>Bottom <strong>Share (↑)</strong> → <strong>Add to Home Screen</strong> → <strong>Add</strong>.</span></div>
       </div>
     </div>
   </div>
 
   <div id="toast" class="toast hidden" role="status"></div>
-
   <script src="./app.js"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-const CACHE_NAME = "ultron-obsidian-v3";
+const CACHE_NAME = "ultron-obsidian-v4";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -24,9 +24,8 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
       Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    )
+    ).then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener("fetch", (event) => {
@@ -34,9 +33,9 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first so updates land immediately, cache fallback for offline Home Screen launches
+  // Network-first with fresh fetch so installed phones always receive updates promptly
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, { cache: "no-cache" })
       .then((res) => {
         if (res && res.status === 200) {
           const clone = res.clone();
