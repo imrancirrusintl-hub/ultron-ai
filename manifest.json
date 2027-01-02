@@ -2,7 +2,7 @@
   "id": "/ultron-ai/",
   "name": "ULTRON",
   "short_name": "ULTRON",
-  "description": "Personal AI voice assistant with Gemini auto-model detection, voice, wake word, Instagram connect, tools, tasks, and memory.",
+  "description": "Personal AI assistant with Gemini auto-model detection, screen reading vision, instant app launcher, voice, wake word, tasks, memory, and full settings.",
   "start_url": "./?source=pwa",
   "scope": "./",
   "display": "standalone",
@@ -39,15 +39,21 @@
   ],
   "shortcuts": [
     {
-      "name": "Morning Briefing",
-      "short_name": "Briefing",
-      "url": "./?source=pwa&action=briefing",
+      "name": "Open Apps",
+      "short_name": "Apps",
+      "url": "./?source=pwa&view=apps",
       "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
     },
     {
-      "name": "Instagram Studio",
-      "short_name": "Instagram",
-      "url": "./?source=pwa&tab=instagram",
+      "name": "Read Screen",
+      "short_name": "Screen",
+      "url": "./?source=pwa&action=screen",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Settings",
+      "short_name": "Settings",
+      "url": "./?source=pwa&view=settings",
       "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
     }
   ]

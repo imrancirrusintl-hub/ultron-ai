@@ -1,23 +1,12 @@
-# ULTRON // AI Command Console (Installable Mobile App)
+# ULTRON v5 // AI Command Console
 
-Executive dark-obsidian personal AI voice assistant powered by **Gemini 2.5 Flash**, **Gemini TTS**, **Instagram Connect**, **WhatsApp**, **Live Weather**, **Markets**, **YouTube Stats**, **Tasks**, and persistent **Memory**.
+Executive mobile PWA with **Screen Reader Vision**, **Direct App Launcher** (Instagram & 15+ apps — zero account linking needed), **Dedicated Settings Page (⚙)**, **Gemini Auto-Model Detection**, **Voice / Wake Word**, **Tasks**, and **Memory**.
 
-## 📱 Home Screen Pe App Ki Tarah Install Karo
-Direct link: **https://imrancirrusintl-hub.github.io/ultron-ai/**
+## Live App Link
+**https://imrancirrusintl-hub.github.io/ultron-ai/**
 
-- **Important:** Link ko chat/WhatsApp ke in-app browser mein nahi, balkay **Google Chrome (Android)** ya **Safari (iPhone)** mein kholo!
-- **Android (Chrome):** App khol ke upar **APP** button dabao → **INSTALL APP NOW (1-TAP)** *(ya Chrome ke 3 dots `⋮` → `Install app` / `Add to Home screen`)*.
-- **iPhone (Safari):** Bottom **Share (`↑`)** → **Add to Home Screen** → **Add**.
-
-## 🔑 Gemini API Key Setup
-1. [aistudio.google.com/apikey](https://aistudio.google.com/apikey) se free API key lo.
-2. App ke andar **CONFIG → AI & KEY** kholo → Key paste karo → **TEST KEY** → **SAVE AI SETTINGS**.
-*(Key sirf aapke phone ke browser storage mein save hoti hai — GitHub pe kabhi upload nahi hoti.)*
-
-## 📸 Instagram Connect
-**CONFIG → INSTAGRAM** mein 2 options hain:
-1. **Quick Profile Link (`@username`)** — Bina kisi token ke turant link karo, aur 1-tap **Reel Script**, **Caption + Hashtags**, **Bio Upgrade**, aur **DM Reply Draft** generate karo.
-2. **Official Meta Graph API (Optional)** — Business/Creator accounts ke liye `User ID` + `Meta Access Token` add karo taake ULTRON live followers, posts count, aur recent post likes/comments dikha sake. *(Password kabhi mat daalna!)*
-
-## 🎨 Surface Themes
-`Obsidian` (default) · `Titanium` · `Tactical` · `Crimson` · `Slate`
+## Features
+- **Read Screen (Vision):** Live Screen Share (`getDisplayMedia`), Screenshot Upload, or Camera Scan analyzed via Gemini Vision (Describe, OCR, Summarize, Translate, Solve).
+- **Apps Launcher (`APPS`):** Direct 1-tap & voice launch for **Instagram**, WhatsApp, YouTube, Facebook, TikTok, X, Snapchat, Telegram, Gmail, Maps, Spotify, Google, Calendar, Drive, Phone, Messages + custom apps.
+- **Settings (`SETTINGS` ⚙):** Full dedicated control center with 6 categories (`AI & KEY`, `VOICE`, `SCREEN VISION`, `APPS & TOOLS`, `APPEARANCE`, `TASKS & DATA`).
+- **Installed App Clean UI:** Once installed on Home Screen, all install buttons/prompts automatically disappear.
